@@ -38,7 +38,7 @@ export function createPlush(data,quality,build){
   fuzz.onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', ''))
   }
-  const sphere=new T.SphereGeometry(1,48,32)
+  const sphere=quality<.2?new T.SphereGeometry(1,18,12):new T.SphereGeometry(1,48,32)
   function suede(color){
     const m=new T.MeshStandardMaterial({color,roughness:1})
     m.onBeforeCompile=shader=>{

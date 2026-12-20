@@ -2,6 +2,18 @@
 
 [Play Cuddlys](https://cuddlys.netlify.app/)
 
+## [Cuddly Curling](https://cuddlys.netlify.app/?curling)
+
+Choose two to four riders and set each to Player or CPU. Human players share the device. Each rider throws three sleds per round. The starting player rotates each round. For equal turns with the last shot, choose as many rounds as players.
+
+Tap the ice to line up a straight shot, then adjust aim, curl and power and press Launch. Alternatively, pull down anywhere on the ice and release. Hold Sweep during the slide to reduce friction and curl for up to 0.68 seconds. Use the map button for a top-down view of crowded rings.
+
+The centre of each sled scores 5 in red, 3 in white or 1 in blue. The plus signs show provisional points. A last-second collision can change the entire round. Tied leaders share the podium.
+
+Try Gentle and the full guide for a first game. For a challenge, use Expert and the short guide. Each of the five rounds has a different layout. Aim with left and right arrows, change power with up and down, and use A and D for curl. Hold Shift for fine aim and power adjustments. Press Space to launch and hold it again to sweep.
+
+Run `node check-curling.mjs` alongside the Vite development server for physics, AI and Chrome gameplay checks.
+
 Meet Monty the moose, Hamish the cow, George the monkey and Perogi the Kraków dragon. Each is an articulated Three.js model based on photos of the real plush toy.
 
 ![Perogi breathing fire on the woodland stump](docs/perogi.png)

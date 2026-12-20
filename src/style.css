@@ -106,3 +106,9 @@ nav .portrait[aria-current]{background:#ffdc8e;border:5px solid #fff9e5;box-shad
  article:has([data-action="fly"]:not([hidden])){gap:10px;padding-block:10px 14px}
  #moves button[data-action="fire"],#moves button[data-action="fly"]{height:34px}
 }
+#curl{display:flex;gap:6px;align-items:center;color:white;background:#126baf;border:2px solid #fff;height:49px;padding:0 16px;border-radius:30px;text-decoration:none;box-shadow:0 4px #16486d}
+#curl:before{content:'❄';font-size:23px}
+#curl:hover{background:#0c5293}
+@media(max-width:1400px) and (min-width:761px){header{position:relative;padding-block:12px}main{min-height:calc(100svh - 75px);padding-top:0}}
+@media(max-width:760px){#curl{height:40px;font-size:15px;padding:0 10px}.controls{gap:7px}}
+@media(max-width:400px){#curl:before{display:none}.brand{font-size:21px}.controls{gap:5px}header{padding-inline:3vw}}

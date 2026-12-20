@@ -1,0 +1,5 @@
+if(new URLSearchParams(location.search).has('curling')){
+ document.title='Cuddly Curling · Cuddlys'
+ document.body.innerHTML='<div style="position:fixed;inset:0;background:#163456;color:white;text-align:center;padding-top:43vh;font:bold 25px system-ui">Freezing the pond…</div>'
+ await import('./curling.js')
+}else await import('./main.js')

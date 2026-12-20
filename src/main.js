@@ -204,3 +204,4 @@ $('#choose').onclick=()=>{
  if(chosen){localStorage.character=current.data.id;play('jump');chime([523,659,784,1047])}
  else {localStorage.removeItem('character');play('idle');chime([659,523])}
 }
+document.querySelector('#curl').onclick=e=>{e.currentTarget.href='?curling='+current.data.id}
