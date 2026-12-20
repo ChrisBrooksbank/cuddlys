@@ -75,3 +75,9 @@ For Monty, the owner also measured 5.5 cm between eye centres, 17 cm from should
 Call `createMonty(quality)`, `createHamish(quality)`, `createGeorge(quality)` or `createPerogi(quality)` and add its `root` to a Three.js scene. Coordinates use Y up and +Z forward, with the origin between the soles. Each frame, call `pose(seconds, clipName, normalizedProgress)` with progress from 0 to 1. Call `interrupt(seconds)` just before switching actions to blend from the current pose over 310 ms.
 
 The repository includes the fabric reflectance data in `src/pile.bin`. The original photos and their private metadata stay local. To regenerate the data with the original 4032 × 2268 back view, run `node capture.mjs path/to/back.jpg`. The sampling coordinates are specific to that photo.
+
+## Slot Racers
+
+Open Slot Racers from the character selector or visit `/?racing`. Hold Space or the red pedal to accelerate and release when LIFT appears. In local two-player races use A and L or the two touch pedals. Escape pauses or resumes. Each circuit saves its fastest human lap in this browser.
+
+With the development server running, use `node check-racing.mjs` to exercise both circuits, solo and local racing, pause and replay in Chrome.

@@ -205,3 +205,4 @@ $('#choose').onclick=()=>{
  else {localStorage.removeItem('character');play('idle');chime([659,523])}
 }
 document.querySelector('#curl').onclick=e=>{e.currentTarget.href='?curling='+current.data.id}
+document.querySelector('#race').onclick=e=>{e.currentTarget.href='?racing='+current.data.id}

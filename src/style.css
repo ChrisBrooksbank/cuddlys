@@ -112,3 +112,10 @@ nav .portrait[aria-current]{background:#ffdc8e;border:5px solid #fff9e5;box-shad
 @media(max-width:1400px) and (min-width:761px){header{position:relative;padding-block:12px}main{min-height:calc(100svh - 75px);padding-top:0}}
 @media(max-width:760px){#curl{height:40px;font-size:15px;padding:0 10px}.controls{gap:7px}}
 @media(max-width:400px){#curl:before{display:none}.brand{font-size:21px}.controls{gap:5px}header{padding-inline:3vw}}
+#race{display:flex;align-items:center;gap:6px;height:49px;padding:0 16px;border-radius:30px;text-decoration:none;color:white;background:#c33729;border:2px solid white;box-shadow:0 4px #862929}
+#race:before{content:"🏁"}
+#race:hover{background:#a92622}
+@media(max-width:1680px) and (min-width:1401px){header{position:relative;padding-block:12px}main{min-height:calc(100svh - 75px);padding-top:0}}
+@media(max-width:760px){#race{height:40px;font-size:15px;padding:0 10px}}
+@media(max-width:545px){header{flex-wrap:wrap;justify-content:center;gap:10px}.brand{width:100%}#race:before,#curl:before{display:none}}
+@media(max-width:350px){#race,#curl{font-size:13px;padding-inline:6px}}
