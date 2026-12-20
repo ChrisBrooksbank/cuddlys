@@ -78,6 +78,10 @@ The repository includes the fabric reflectance data in `src/pile.bin`. The origi
 
 ## Slot Racers
 
-Open Slot Racers from the character selector or visit `/?racing`. Hold Space or the red pedal to accelerate and release when LIFT appears. In local two-player races use A and L or the two touch pedals. Escape pauses or resumes. Each circuit saves its fastest human lap in this browser.
+Pick a character, then open Slot Racers or visit `/?racing`. Hold Space, W, Up, the red pedal or the track to accelerate. Release on LIFT to recover grip. Carry speed through a bend and lift near the apex to earn an exit boost. C switches between the chase camera and the overhead view. Escape pauses or resumes.
 
-With the development server running, use `node check-racing.mjs` to exercise both circuits, solo and local racing, pause and replay in Chrome.
+For local two-player races use A and L or the two touch pedals. Both drivers share the overhead camera. The browser keeps the best human lap for each layout.
+
+Choose **Edit track** to reshape a circuit. Drag the start flag or any blue point, tap a section to add a point, or select a point and remove it. Use Undo to reverse edits. Save & drive selects the new layout and replaces the single **My Track** slot in this browser. The original two circuits remain available.
+
+With the development server running, use `node check-racing.mjs` to check both built-in circuits, solo and local races, camera switching, pause, replay, track validation and a saved custom race in Chrome.

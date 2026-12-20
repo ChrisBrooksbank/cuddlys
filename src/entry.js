@@ -1,6 +1,6 @@
 if(new URLSearchParams(location.search).has('racing')){
  document.title='Slot Racers · Cuddlys'
- document.body.innerHTML=''
+ document.body.innerHTML='<div style="position:fixed;inset:0;background:#10263c;color:#ffda58;text-align:center;padding-top:45vh;font:bold 25px system-ui">Warming up the engines…</div>'
  await import('./racing.js')
 }else if(new URLSearchParams(location.search).has('curling')){
  document.title='Cuddly Curling · Cuddlys'

@@ -1,6 +1,9 @@
 import './racing.css'
-import {circuit,drawBoard,drawCar} from './circuit.js'
-import {createElement,ArrowLeft,Volume2,VolumeX,Pause,Play,Flag,RotateCcw} from 'lucide'
+import {advance,newCar} from './slot-physics.js'
+import {speedway} from './speedway.js'
+import {editTrack} from './track-editor.js'
+import {circuit,layouts} from './circuit.js'
+import {createElement,ArrowLeft,Volume2,VolumeX,Pause,Play,Flag,Map,Camera,RotateCcw,Pencil} from 'lucide'
 
 const icon=i=>createElement(i,{'stroke-width':2.6}).outerHTML
 const $=id=>document.getElementById(id)
@@ -10,12 +13,14 @@ const driver=Math.max(0,drivers.findIndex(n=>n.toLowerCase()===chosen))
 document.body.innerHTML=`
 <header><a href="/">${icon(ArrowLeft)} Cuddlys</a>
 <h1>${icon(Flag)} Slot Racers</h1>
-<div><button id="sound" aria-label="Sound"></button>
+<div><button id="view" aria-label="Overhead view">${icon(Map)}</button><button id="sound" aria-label="Sound"></button>
 <button id="pause" aria-label="Pause" disabled>${icon(Pause)}</button></div></header>
 <main>
-<div class="board"><canvas width="2240" height="1200" aria-label="Two lane woodland slot-car track"></canvas>
+<div class="board"><canvas id="raceway" aria-label="3D slot car circuit"></canvas><svg id="mini" viewBox="-10 -10 1140 620" hidden></svg><div id="advice" hidden></div><div id="telemetry" hidden></div>
 <div id="banner" role="status" hidden></div></div>
+<div id="editor" hidden></div>
 <section id="setup">
+<button id="edit">${icon(Pencil)} Edit track</button>
 <label>Circuit<select id="route"><option>Duck Pond</option><option>Pine Pass</option></select></label>
 <label>Opponent<select id="mode"><option>Easy CPU</option><option>Pro CPU</option><option>Player 2</option></select></label>
 <label>Laps<select id="laps"><option>3</option><option selected>5</option><option>10</option></select></label>
@@ -25,9 +30,9 @@ ${[0,1].map(i=>`<button class="pad" id="pad${i}"><span id="name${i}"></span><str
 </section>
 <footer><span id="tip"></span><button id="reset" hidden>${icon(RotateCcw)} Setup</button></footer>
 </main>`
-const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
-const bg=canvas.cloneNode(),paint=bg.getContext('2d')
-paint.scale(2,2);ctx.scale(2,2)
+const game=speedway($('raceway'),driver)
+let custom=JSON.parse(localStorage.slotTrack||'null'),overview=false,current
+if(custom)$('route').add(new Option('My Track'))
 const clock=t=>t.toFixed(2)+'s'
 let track,cars,phase='setup',paused=false,time,total,duo,record,key
 let engine,gain,audio,sound=localStorage.mute!=='true'
@@ -64,44 +69,68 @@ function banner(message){
  $('banner').textContent=message
 }
 function draw(){
- ctx.drawImage(bg,0,0,1120,600)
- cars.forEach(({distance,spin},i)=>{
-  const p=track.at(distance,i?24:-24)
-  drawCar(ctx,p,i,spin)
-  if(spin>0){
-   ctx.font='700 28px Fredoka';ctx.textAlign='center'
-   ctx.strokeStyle='#202c41';ctx.lineWidth=6;ctx.strokeText('Oops!',p.x,p.y-32)
-   ctx.fillStyle='#ffda55';ctx.fillText('Oops!',p.x,p.y-32)
-  }
- })
+ if(phase==='edit')return
+ const active=phase==='race'||phase==='count'
+ game.render(cars,overview||(duo&&active)?'map':active?'chase':'intro',performance.now()/1000)
 }
+function view(){
+ overview=!overview
+ $('view').innerHTML=icon(overview?Camera:Map)
+ $('view').ariaLabel=overview?'Car view':'Overhead view'
+ if(phase==='race'||phase==='count')hud()
+ draw()
+}
+$('view').onclick=view
 function setup(){
  phase='setup';paused=false
  $('pause').disabled=true;$('pause').innerHTML=icon(Pause);$('pause').ariaLabel='Pause'
+ $('start').innerHTML='Race now '+icon(Play)
  $('setup').hidden=false;$('controls').hidden=$('reset').hidden=true
  duo=$('mode').selectedIndex===2
  const index=$('route').selectedIndex
- track=circuit(index)
- drawBoard(paint,track,index)
- key='slot.best.'+index
+ const points=layouts[index]||custom
+ if(points!==current){
+  current=points;track=circuit(points);game.build(track,index)
+  $('mini').innerHTML='<path d="'+track.path+'" stroke="#fff4d6" stroke-width="64" fill="none"/><circle id="dot1" r="54" fill="#158bff"/><circle id="dot0" r="54" fill="#ff302d"/>'
+ }
+ $('view').disabled=false
+ $('mini').setAttribute('hidden','');$('advice').hidden=$('telemetry').hidden=true
+ key='slot.3d.best.'+(index===2?JSON.stringify(points):index)
  record=Number(localStorage[key])||Infinity
- cars=[0,1].map(i=>({name:drivers[(driver+i)%4],distance:0,speed:0,spin:0,lap:0,last:0,best:Infinity,held:false}))
+ cars=[0,1].map(i=>newCar(drivers[(driver+i)%4]))
  $('tip').textContent=`${cars[0].name} in red · Hold ${duo?'A or L':'Space'} or your pedal to go. Release on LIFT.`+(isFinite(record)?' Best lap '+clock(record):'')
  banner('');draw();motor()
 }
 $('route').onchange=$('mode').onchange=$('reset').onclick=setup
 setup()
+$('edit').onclick=()=>{
+ phase='edit';$('editor').hidden=false
+ $('setup').hidden=true;$('view').disabled=true
+ document.body.classList.add('editing')
+ const close=()=>{
+  document.body.classList.remove('editing')
+  $('editor').hidden=true;setup()
+ }
+ editTrack($('editor'),current,points=>{
+  custom=points;localStorage.slotTrack=JSON.stringify(points)
+  if($('route').length===2)$('route').add(new Option('My Track'))
+  $('route').selectedIndex=2
+  close()
+ },close)
+}
 $('start').onclick=()=>{
  if(phase==='finish')setup()
  total=Number($('laps').value)
  $('setup').hidden=true;$('controls').hidden=$('reset').hidden=false
  $('pause').disabled=false
+ $('view').disabled=duo
+ $('telemetry').hidden=false
  $('pad1').disabled=!duo
- $('tip').textContent='Hold to accelerate · Release on LIFT to avoid spinning out'
+ $('tip').textContent='Release on LIFT · Clean corners earn a boost'
  cars.forEach((car,i)=>{
   $('name'+i).textContent=car.name+' · '+(duo?['A','L'][i]:i?'CPU':'Space')
  })
- phase='count';time=-3;banner('3');beep(390);hud()
+ phase='count';time=-3;banner('3');beep(390);hud();draw()
 }
 function pause(){
  if(!['count','race'].includes(phase))return
@@ -123,24 +152,37 @@ for(const i of [0,1]){
  pad.onlostpointercapture=pad.onpointercancel=pad.onpointerup=()=>press(i,false)
  pad.oncontextmenu=e=>e.preventDefault()
 }
+const surface=$('raceway')
+surface.onpointerdown=e=>{
+ if(duo||paused||!['count','race'].includes(phase))return
+ surface.setPointerCapture(e.pointerId);press(0,true)
+}
+surface.onlostpointercapture=surface.onpointerup=surface.onpointercancel=()=>press(0,false)
 window.onkeydown=window.onkeyup=e=>{
+ if(e.code==='KeyC'&&e.type==='keydown'&&!e.repeat&&!$('view').disabled)view()
  if(e.code==='Escape'&&e.type==='keydown'&&!e.repeat)pause()
  if(!['count','race'].includes(phase))return
  const i=['KeyA','KeyL'].indexOf(e.code)
- if(i>=0||e.code==='Space'){
+ if(i>=0||e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){
   e.preventDefault()
   if(!e.repeat)press(Math.max(i,0),e.type==='keydown')
  }
 }
-function road(car){
- return track.samples[Math.floor(car.distance%track.length)]
-}
 function hud(){
  motor()
+ $('mini').toggleAttribute('hidden',duo||overview)
+ const first=cars[0].distance>=cars[1].distance
+ $('telemetry').textContent=duo?(first?cars[0]:cars[1]).name+' leads':(first?'1st':'2nd')+' · '+Math.round(cars[0].speed*.4)+' km/h'
  cars.forEach((car,i)=>{
+  const point=track.at(car.distance)
+  $('dot'+i).setAttribute('cx',point.x);$('dot'+i).setAttribute('cy',point.y)
   $('time'+i).textContent=clock(Math.max(0,time-car.last))
-  const lift=car.lift=road(car).safe<520 && car.speed>road(car).safe-(car.lift?120:68)
-  $('cue'+i).textContent=car.spin?'SPIN!':i&&!duo?Math.round(car.speed*.4)+' km/h':lift?'LIFT':'HOLD'
+  const lift=car.lift
+  if(!i){
+   $('advice').hidden=duo||(!lift&&!car.spin&&!car.boost)
+   $('advice').textContent=car.spin?'Spin out!':lift?'▼ LIFT ▼':'BOOST!'
+  }
+  $('cue'+i).textContent=car.spin?'SPIN!':i&&!duo?Math.round(car.speed*.4)+' km/h':lift?'LIFT':car.boost?'BOOST':'HOLD'
   $('lap'+i).textContent='Lap '+Math.min(total,car.lap+1)+' / '+total
   $('pad'+i).classList.toggle('lift',lift&&!car.spin&&(!i||duo))
   $('pad'+i).classList.toggle('down',car.held)
@@ -149,6 +191,9 @@ function hud(){
 }
 function finish(winner){
  phase='finish'
+ cars.forEach(car=>{car.held=false;car.spin=car.boost=car.speed=0})
+ $('mini').setAttribute('hidden','');$('advice').hidden=$('telemetry').hidden=true
+ $('view').disabled=false
  $('pause').disabled=true
  banner(winner.name+' wins!  '+clock(time))
  $('controls').hidden=true;$('setup').hidden=false
@@ -175,14 +220,10 @@ function step(dt){
  if(prev<.65&&time>=.65)banner('')
  let winner
  cars.forEach((car,i)=>{
-  if(car.spin>0){car.spin=Math.max(0,car.spin-dt);return}
-  const {safe,limit}=road(car)
-  if(i&&!duo)car.held=car.speed<safe*($('mode').selectedIndex ? .78 : .55)
-  car.speed=Math.max(0,Math.min(520,car.speed+dt*(car.held?375:-630)))
-  if(car.speed>limit+16){
-   car.speed=0;car.spin=1;beep(112,.45);return
-  }
-  car.distance+=car.speed*dt
+  const pace=i&&!duo?($('mode').selectedIndex ? .83 : .64):0
+  const event=advance(car,track,dt,pace)
+  if(event==='spin')beep(112,.45)
+  if(event==='boost')beep(990,.18)
   if(car.distance>=(car.lap+1)*track.length){
    car.best=Math.min(car.best,time-car.last);car.last=time;car.lap++
    if(!i)beep(660,.23)
@@ -191,7 +232,7 @@ function step(dt){
  })
  if(winner)finish(winner)
 }
-let last=performance.now()
+let last=performance.now(),lastPaint=0
 function frame(now){
  let dt=Math.min(.12,(now-last)/1000)
  last=now
@@ -199,7 +240,11 @@ function frame(now){
   while(dt>0&&phase!=='finish'){
    const slice=Math.min(dt,1/120);step(slice);dt-=slice
   }
-  hud();draw()
+  if(phase!=='finish')hud()
+  else motor()
+ }
+ if(!paused&&phase!=='edit'&&performance.now()-lastPaint>=15){
+  lastPaint=performance.now();draw()
  }
  requestAnimationFrame(frame)
 }

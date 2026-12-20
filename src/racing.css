@@ -28,35 +28,59 @@ footer{font-size:16px;color:#d3e6ec;text-align:center;padding:15px 0}
 .pad i{position:absolute;left:0;bottom:0;height:7px;background:#ffda55}
 .pad strong{font-size:26px}
 .pad.lift strong{background:#ffdc56;color:#36261c;border-radius:9px;padding:2px 9px;text-shadow:none}
-@media(max-width:740px),(max-height:550px){
- header,main{width:95vw}
- header{height:58px}header div,a,h1,section{gap:6px}
- button,a{font-size:14px;padding:6px}svg{width:18px;height:18px}
- section{margin-top:16px;flex-wrap:wrap}
- label{min-width:0;font-size:13px}
- label:nth-child(3){flex:.55}
- select{font-size:15px;padding:5px;height:42px;border-radius:10px}
- #start{flex-basis:100%;margin-top:7px;min-height:52px}
- .pad{flex-direction:column;min-height:124px;gap:0}
- footer{font-size:14px;padding-inline:6px}
- canvas{border-radius:14px}
-}
-@media(orientation:landscape) and (max-height:550px){
- header,main{width:min(96vw,calc((100svh - 58px)*1.86 + 175px))}
- main{display:grid;grid-template-columns:1fr 164px;gap:0 12px}
- section{margin:0;flex-direction:column;flex-wrap:nowrap;gap:7px}
- #start,label,.pad{flex:1;width:100%;min-height:0}
- #start{font-size:18px}
- select{height:32px}
- footer{grid-column:1/-1}
-}
+#mini,#telemetry,#advice,#banner{pointer-events:none}
+#raceway{touch-action:none;height:calc(100svh - 238px);min-height:300px}
+#edit{align-self:end;height:48px}
+#mini,#telemetry{position:absolute;top:15px;padding:10px;border-radius:16px;background:#10263cca;color:white}
+#mini{right:15px;width:19%;height:auto}
+#telemetry{left:15px;font-size:22px}
+.editing .board,.editing footer{display:none}
+#editor{text-align:center}
+#editor h2,#editor p{margin:8px auto}
+#plan{display:block;width:100%;height:auto;max-height:calc(100svh - 257px);background:#80bb65;border-radius:20px;touch-action:none;cursor:crosshair}
+#plan circle{cursor:grab}
+.tools{display:flex;justify-content:center;gap:10px}
+.tools button:disabled{opacity:.48}
+#save{background:#ffcf44;color:#10263c}
+
+#advice{position:absolute;top:18%;left:50%;transform:translateX(-50%);background:#ffda58;color:#202c41;padding:6px 16px;border-radius:22px;box-shadow:0 4px #874d21;font-weight:700;font-size:clamp(18px,2.5vw,30px)}
 .pad small{font-variant-numeric:tabular-nums;min-width:54px}
-@media(orientation:portrait) and (max-width:740px){
- body{display:flex;flex-direction:column;justify-content:center;padding-bottom:6svh}
- header,main{margin:0 auto}
- header{height:80px}
- section{margin-top:26px;gap:10px}
- .pad{min-height:clamp(125px,23svh,220px);font-size:17px}
- .pad strong{font-size:30px}
- footer{padding-top:24px}
+#editor button{font-size:16px}
+@media(max-width:880px){
+ header,main{width:94vw}
+ header{height:62px}
+ header div,a,h1,section{gap:6px}
+ button,a{font-size:14px;padding:7px}
+ header svg,button svg{width:18px;height:18px}
+ h1{font-size:20px}
+ section{margin-top:16px}
+ label{min-width:0;font-size:13px}
+ select{font-size:15px;padding:5px;height:42px;border-radius:10px}
+ #setup{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+ #setup label{grid-column:span 2}
+ #start,#edit{order:1;grid-column:span 3;font-size:17px;height:50px;min-height:0}
+ .pad{flex-direction:column;min-height:124px;gap:3px}
+ footer{font-size:14px;padding:13px 0}
+ canvas{border-radius:14px}
+ #raceway{height:calc(100svh - 288px);min-height:234px}
+ #mini{width:28%;padding:4px;right:9px;top:9px}
+ #telemetry{font-size:15px;top:9px;left:9px}
+ #editor,#editor button{font-size:14px}
+ .tools{gap:4px}
 }
+@media(max-width:380px){h1 svg{display:none}h1{font-size:16px}header div{gap:3px}a{padding:0}select{font-size:13px}}
+@media(orientation:landscape) and (max-height:550px){
+ header,main{width:95vw}
+ header{height:56px}
+ main{display:grid;grid-template-columns:minmax(0,1fr) 154px;gap:0 12px}
+ #raceway{height:calc(100svh - 74px);min-height:216px}
+ #setup,section{display:flex;margin:0;flex-direction:column;gap:6px}
+ #start,#edit,label,.pad{flex:1;width:100%;min-height:0}
+ #start,#edit{font-size:16px;min-height:30px}
+ .pad{flex-direction:column;gap:1px}
+ select{height:30px}
+ footer,#editor{grid-column:1/-1}
+ #editor h2{display:none}
+ #plan{max-height:calc(100svh - 184px)}
+}
+#banner.countdown{top:28%}
