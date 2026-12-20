@@ -1,0 +1,5 @@
+node_modules/
+dist/
+reference/*.jpg
+.test*
+reference/photos.json

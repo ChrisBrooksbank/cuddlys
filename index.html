@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Cuddlys · Choose your character</title>
+</head>
+<body>
+<div id="forest" aria-hidden="true"></div>
+<header><div class="brand"><svg viewBox="0 0 50 46" fill="currentColor"><ellipse cx="8" cy="19" rx="5" ry="7" transform="rotate(-28 8 19)"/><ellipse cx="19" cy="10" rx="5.4" ry="7.3"/><ellipse cx="32" cy="10" rx="5.4" ry="7.3"/><ellipse cx="43" cy="19" rx="5" ry="7" transform="rotate(28 43 19)"/><path d="M11 31Q25 7 39 31C46 44 35 44 29 42Q25 40 21 42C13 45 4 42 11 31"/></svg>Cuddlys</div>
+<div class="controls"><button id="sound" aria-label="Turn sound off"></button><button id="full" aria-label="Full screen"></button></div></header>
+<main>
+<h1>Choose your character</h1>
+<section>
+<div class="stage">
+<div id="stump"></div>
+<canvas id="model" tabindex="0" aria-label="Monty the moose. Drag or use arrow keys to rotate."></canvas>
+</div>
+<article>
+<div class="info">
+<h2>Monty</h2>
+<div class="species">The Moose</div>
+<p>A gentle giant with a big heart and a love for woodland adventures.</p>
+</div>
+<div class="actions"><h3>Try an action</h3><div id="moves"></div></div>
+<button id="choose">Choose Monty</button>
+</article>
+</section>
+<nav aria-label="Characters"><button class="portrait" aria-label="Monty, selected" aria-current="true"><img alt=""><span></span></button></nav>
+</main>
+<script type="module" src="/src/main.js"></script>
+</body></html>

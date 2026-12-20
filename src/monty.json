@@ -1,0 +1,136 @@
+{
+  "id": "monty",
+  "name": "Monty",
+  "species": "Moose",
+  "version": 2,
+  "reference": ["muzzle and eyes", "front", "side and forehoof", "back", "soles"],
+  "scale": "Estimated from photos, stylised for play. Y up, +Z forward, origin between soles. Dimensions are radii in game units. Right and left belong to Monty.",
+  "features": [
+    "Three rounded tines per antler",
+    "Black bead eyes",
+    "Oversized oval snout with inset nostrils",
+    "Long brown pile",
+    "Short suede split hooves and light soles",
+    "Centre back seam"
+  ],
+  "colors": {
+    "coat": "#94683f",
+    "ear": "#734022",
+    "snout": "#a3774b",
+    "antler": "#c69868",
+    "hoof": "#986c44",
+    "sole": "#c28b5b",
+    "eye": "#100e0c"
+  },
+  "joints": {
+    "pelvis": [
+      0,
+      1.27,
+      0
+    ],
+    "neck": [
+      0,
+      1.53,
+      0.06
+    ],
+    "shoulder": [
+      0.76,
+      1.07,
+      0
+    ],
+    "hip": [
+      0.424,
+      0,
+      0
+    ],
+    "ankle": [
+      0,
+      -0.95,
+      0.09
+    ],
+    "ear": [
+      0.94,
+      0.57,
+      0.06
+    ],
+    "antler": [
+      0.76,
+      0.86,
+      -0.24
+    ],
+    "wrist": [
+      0,
+      -0.93,
+      0
+    ]
+  },
+  "radii": {
+    "belly": [
+      0.922,
+      1.025,
+      0.73
+    ],
+    "head": [
+      1.035,
+      0.785,
+      0.855
+    ],
+    "muzzle": [
+      0.888,
+      0.594,
+      0.645
+    ],
+    "arm": [
+      0.286,
+      0.682,
+      0.282
+    ],
+    "leg": [
+      0.436,
+      0.707,
+      0.407
+    ],
+    "foot": [
+      0.41,
+      0.31,
+      0.55
+    ]
+  },
+  "pile": {
+    "length": 0.107,
+    "density": 4900,
+    "seed": 917,
+    "reflectance": "pile.bin",
+    "sample": "512x512 back fabric, local luminance normalised to 128"
+  },
+  "clips": {
+    "idle": {
+      "seconds": 3.6,
+      "loop": true
+    },
+    "wave": {
+      "seconds": 3.15,
+      "cycles": 3
+    },
+    "jump": {
+      "seconds": 1.88,
+      "height": 0.83
+    },
+    "spin": {
+      "seconds": 2.5,
+      "turns": 1
+    },
+    "dance": {
+      "seconds": 20,
+      "beats": 40,
+      "bpm": 120,
+      "phrases": [
+        "step touch",
+        "disco",
+        "kicks",
+        "shuffle",
+        "turn, hop and bow"
+      ]
+    }
+  }
+}
