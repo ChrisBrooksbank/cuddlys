@@ -2,9 +2,30 @@
   "id": "monty",
   "name": "Monty",
   "species": "Moose",
-  "version": 2,
+  "version": 3,
+  "personality": {
+    "traits": ["very friendly", "easily nervous", "anxious about many things"],
+    "loves": ["hugs", "ice cream"],
+    "bio": "Monty makes friends wherever he goes. He worries about lots of things, but he loves a big hug and a scoop of ice cream."
+  },
+  "measurements": {
+    "source": "Owner measurements of the physical plush",
+    "unit": "m",
+    "height": 0.6604,
+    "eyeSpacing": 0.055,
+    "armLength": 0.17,
+    "bodyWidth": 0.26,
+    "snoutDepth": 0.11,
+    "landmarks": {
+      "height": "Top of highest antler to sole (26 inches)",
+      "eyeSpacing": "Centre to centre",
+      "armLength": "Shoulder to hoof tip",
+      "bodyWidth": "Widest part of tummy, excluding arms",
+      "snoutDepth": "Projection from face to front of muzzle"
+    }
+  },
   "reference": ["muzzle and eyes", "front", "side and forehoof", "back", "soles"],
-  "scale": "Estimated from photos, stylised for play. Y up, +Z forward, origin between soles. Dimensions are radii in game units. Right and left belong to Monty.",
+  "scale": "One world unit is one metre. Height sets the uniform scale at idle time zero. Local rig offsets and radii remain photo estimates in model units. Y up, +Z forward, origin between soles. Right and left belong to Monty.",
   "features": [
     "Three rounded tines per antler",
     "Black bead eyes",

@@ -45,7 +45,9 @@ h3:before,h3:after{content:'';flex:1;border-top:2px dashed #e7d5b5}
 nav{gap:16px;margin-top:1vh}
 nav button{width:clamp(74px,10vh,108px);aspect-ratio:1;border-radius:26%;background:#274e4099;color:#ffffe2a8;border:3px solid #ffffff65;box-shadow:inset 0 3px #244f4033,0 4px #28493938;cursor:default}
 nav svg{width:32%;height:32%}
-nav .portrait{position:relative;background:#ffdc8e;border:5px solid #fff9e5;box-shadow:0 0 0 4px #eea136,0 6px 0 3px #975d2e66;margin-right:5px;cursor:pointer}
+nav .portrait{position:relative;background:#fff5d9;cursor:pointer}
+.portrait:not([aria-current]) span{display:none}
+nav .portrait[aria-current]{background:#ffdc8e;border:5px solid #fff9e5;box-shadow:0 0 0 4px #eea136,0 6px 0 3px #975d2e66;}
 .portrait img{position:absolute;width:100%;height:100%;border-radius:21%;object-fit:cover;object-position:center top}
 .portrait span{position:absolute;bottom:-11%;right:-11%;background:#29815c;border-radius:50%;width:36%;aspect-ratio:1;border:3px solid #fff;color:white;display:grid;place-items:center}
 .portrait span svg{width:80%;height:80%;stroke-width:4}
@@ -95,4 +97,12 @@ nav .portrait{position:relative;background:#ffdc8e;border:5px solid #fff9e5;box-
  .brand{font-size:22px}
  h1{font-size:33px}
  .controls button{width:40px;height:40px}
+}
+#moves:has([data-action="fire"]:not([hidden])){display:grid;grid-template-columns:repeat(4,1fr)}
+#moves button[data-action="fire"],#moves button[data-action="fly"]{grid-column:span 2;flex-direction:row;height:44px}
+#moves [data-action="fire"] svg{color:#d84f21}
+#moves [data-action="fly"] svg{color:#5472ab}
+@media(max-width:760px){
+ article:has([data-action="fly"]:not([hidden])){gap:10px;padding-block:10px 14px}
+ #moves button[data-action="fire"],#moves button[data-action="fly"]{height:34px}
 }

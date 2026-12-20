@@ -2,31 +2,38 @@ import './style.css'
 import {danceMusic} from './music.js'
 import './scene.js'
 import * as T from 'three'
-import {createMonty,data} from './monty.js'
-import {createElement,Volume2,VolumeX,Maximize,Minimize,LockKeyhole,Check,Hand,ArrowUpFromLine,RotateCw,Music2,ArrowRight,Undo2} from 'lucide'
+import {createPerogi} from './perogi.js'
+import {createGeorge} from './george.js'
+import {createHamish} from './hamish.js'
+import {createMonty} from './monty.js'
+import {createElement,Volume2,VolumeX,Maximize,Minimize,Flame,Feather,Check,Hand,ArrowUpFromLine,RotateCw,Music2,ArrowRight,Undo2} from 'lucide'
 const $=s=>document.querySelector(s)
 function icon(i){return createElement(i,{ 'stroke-width':2.5 })}
 const canvas=$('#model')
 const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:false})
 renderer.shadowMap.enabled=true
 renderer.shadowMap.type=T.PCFShadowMap
-const scene=new T.Scene()
-const camera=new T.OrthographicCamera(-3,3,3,-3,.1,40)
-camera.position.set(0,3.55,12)
-camera.lookAt(0,2.23,0)
 const small=matchMedia('(max-width: 760px)').matches
-const {root,pose,interrupt}=createMonty(small?.52:1)
-scene.add(root,new T.HemisphereLight(0xfff6ee,0xeae0d8,1.23))
+const characters=[createMonty,createHamish,createGeorge,createPerogi].map(create=>create(small?.52:1))
+// All toys share Monty's metre-to-screen scale on the stump.
+const m=characters[0].metresPerUnit
+const scene=new T.Scene()
+const camera=new T.OrthographicCamera(-3,3,3,-3,.1*m,40*m)
+camera.position.set(0,3.55*m,12*m)
+camera.lookAt(0,2.23*m,0)
+scene.add(new T.HemisphereLight(0xfff6ee,0xeae0d8,1.23))
 function light(x,y,z,power,color){
  const l=new T.DirectionalLight(color,power)
- l.position.set(x,y,z)
+ l.position.set(x,y,z).multiplyScalar(m)
  if(x<0){
    l.castShadow=true
    l.shadow.mapSize.set(1024,1024)
-   l.shadow.normalBias=.032
+   Object.assign(l.shadow.camera,{left:-5*m,right:5*m,top:5*m,bottom:-5*m,near:.5*m,far:500*m})
+   l.shadow.camera.updateProjectionMatrix()
+   l.shadow.normalBias=.032*m
    l.shadow.bias=-.0003
    l.shadow.radius=5
-   l.target.position.y=2.2
+   l.target.position.y=2.2*m
    scene.add(l.target)
  }
  scene.add(l)
@@ -34,12 +41,14 @@ function light(x,y,z,power,color){
 light(-4,6,4,2.12,0xfff9ed)
 light(4,3,-3,3.29,0xffe9bc)
 light(3,1,4,.51,0xfff5f1)
+let current
 let angle=-.18,target=.23,drag,action='idle',start=0,active,chosen=false
-function resize(){
+function resize(unit=m){
+ camera.position.set(0,3.55*unit,12*unit)
+ camera.lookAt(0,2.23*unit,0)
  const w=canvas.clientWidth,h=canvas.clientHeight
- const size=Math.max(5.25,4.35*h/w)
- camera.top=size*.5
- camera.bottom=-2.625
+ const size=Math.max(5.25,4.35*h/w)*unit
+ camera.bottom=-2.625*unit
  camera.top=size+camera.bottom
  camera.right=size*.5*w/h
  camera.left=-camera.right
@@ -47,10 +56,10 @@ function resize(){
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))
  renderer.setSize(w,h,false)
 }
-resize()
-new ResizeObserver(resize).observe(canvas)
+
 let last=performance.now()
 function draw(t){
+ const {data,root,pose}=current
  const dt=Math.max(0,t-last)/1000
  last=t
  const now=t*.001
@@ -66,14 +75,13 @@ function draw(t){
  root.rotation.y=angle
  const {frame,height}=pose(now,action,p)
  camera.zoom=1-.145*frame
- camera.position.y=3.55+.38*frame
- $('#shadow').style.opacity=.43-.31*height
+ camera.position.y=(3.55+.38*frame)*m
+ $('#shadow').style.opacity=Math.max(.055,.43-.31*height)
  camera.updateProjectionMatrix()
  renderer.render(scene,camera)
  requestAnimationFrame(draw)
 }
-draw(performance.now())
-$('.portrait img').src=canvas.toDataURL()
+
 canvas.onpointerdown=e=>{
  canvas.setPointerCapture(e.pointerId)
  drag=[e.clientX,target]
@@ -109,7 +117,7 @@ function music(){
  if(sound&&action==='dance'){
    audio??=new AudioContext()
    audio.resume()
-   stopMusic=danceMusic(audio,data.clips.dance,performance.now()*.001-start)
+   stopMusic=danceMusic(audio,current.data.clips.dance,performance.now()*.001-start)
  }
 }
 function showSound(){
@@ -131,35 +139,68 @@ function play(name,b){
  active?.classList.add('playing')
  action=name
  start=performance.now()*.001
- interrupt(start)
+ current.interrupt(start)
  music()
  target=Math.round(angle/(2*Math.PI))*2*Math.PI+.13
 }
-for(const [name,symbol,notes] of [['Wave',Hand,[523,659]],['Jump',ArrowUpFromLine,[392,784]],['Spin',RotateCw,[523,659,784]],['Dance',Music2,[]]]){
+for(const [name,symbol,notes] of [['Wave',Hand,[523,659]],['Jump',ArrowUpFromLine,[392,784]],['Spin',RotateCw,[523,659,784]],['Dance',Music2,[]],['Breathe fire',Flame,[196,147,98]],['Fly',Feather,[392,523,659,784]]]){
  const b=document.createElement('button')
+ b.dataset.action=name==='Breathe fire'?'fire':name.toLowerCase()
  b.append(icon(symbol),name)
- b.onclick=()=>{play(name.toLowerCase(),b);if(notes.length)chime(notes)}
+ b.onclick=()=>{play(b.dataset.action,b);if(notes.length)chime(notes)}
  $('#moves').append(b)
 }
-$('.portrait span').append(icon(Check))
-$('.portrait').onclick=()=>$('#moves button').click()
-for(let i=0;i<3;i++){
- const b=document.createElement('button')
- b.disabled=true
- b.ariaLabel='Locked character'
- b.append(icon(LockKeyhole))
- $('nav').append(b)
-}
-const title=$('h1').textContent,desc=$('p').textContent
+const title=$('h1').textContent
 function selection(value){
  chosen=value
- $('h1').textContent=chosen?'Monty is ready!':title
- $('p').textContent=chosen?'Monty is your character. Your choice is saved on this device.':desc
- $('#choose').replaceChildren(chosen?'Change character':'Choose Monty',icon(chosen?Undo2:ArrowRight))
+ const {name}=current.data
+ $('h1').textContent=chosen?name+' is ready!':title
+ $('#choose').replaceChildren(chosen?'Change character':'Choose '+name,icon(chosen?Undo2:ArrowRight))
 }
-selection(localStorage.character===data.id)
+function preview(character){
+ if(current)scene.remove(current.root)
+ current=character
+ for(const b of $('#moves').children)b.hidden=!current.data.clips[b.dataset.action]
+ scene.add(current.root)
+ const ratio=current.data.measurements.height/characters[0].data.measurements.height
+ $('#shadow').setAttribute('transform',`translate(250 59) scale(${ratio}) translate(-250 -59)`)
+ const {name,species,personality,id}=current.data
+ $('h2').textContent=name
+ $('.species').textContent='The '+species
+ $('#bio').textContent=personality.bio
+ canvas.ariaLabel=name+' the '+species+'. Drag or use arrow keys to rotate.'
+ for(const item of characters){
+   if(item===current)item.button.setAttribute('aria-current','true')
+   else item.button.removeAttribute('aria-current')
+ }
+ selection(localStorage.character===id)
+ angle=-.18
+ play('idle')
+ resize()
+}
+for(const item of characters){
+ const b=item.button=document.createElement('button')
+ b.className='portrait'
+ b.ariaLabel=b.title=item.data.name
+ const img=new Image()
+ img.alt=''
+ scene.add(item.root)
+ resize(item.metresPerUnit)
+ item.root.rotation.y=-.18
+ renderer.render(scene,camera)
+ scene.remove(item.root)
+ img.src=canvas.toDataURL()
+ const mark=document.createElement('span')
+ mark.append(icon(Check))
+ b.append(img,mark)
+ b.onclick=()=>item===current?$('#moves button').click():preview(item)
+ $('nav').append(b)
+}
+preview(characters.find(item=>item.data.id===localStorage.character)??characters[0])
+new ResizeObserver(()=>resize()).observe(canvas)
+draw(performance.now())
 $('#choose').onclick=()=>{
  selection(!chosen)
- if(chosen){localStorage.character=data.id;play('jump');chime([523,659,784,1047])}
+ if(chosen){localStorage.character=current.data.id;play('jump');chime([523,659,784,1047])}
  else {localStorage.removeItem('character');play('idle');chime([659,523])}
 }
