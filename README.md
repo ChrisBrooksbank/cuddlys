@@ -2,6 +2,20 @@
 
 [Play Cuddlys](https://cuddlys.netlify.app/)
 
+## The Perfect Picture
+
+[Watch the 30-second opening film](https://cuddlys.netlify.app/?movie). It plays on the first visit unless reduced motion is enabled. Skip with Escape or **Skip intro**. Press the Cuddlys logo to replay. If your browser blocks audio, use **Sound on**. Direct links to both games bypass the film.
+
+The pre-rendered MP4 includes an original stereo score. The off-line Three.js set uses the game rigs at their measured heights, an illustrated woodland background generated for the film, procedural props and animated lights. Only the video ships with the game. To rebuild it, install FFmpeg with libx264 and use the project dependencies after `npm ci`.
+
+```sh
+npx playwright install chromium
+node film/render.mjs /tmp/cuddlys-frames
+bash film/encode.sh /tmp/cuddlys-frames
+```
+
+Pass times in seconds after the frame directory to render individual preview frames. To resume a render, set `START` and optionally `END` to the first and exclusive last frame numbers. The full range is 0 through 719. Run `node check-intro.mjs` alongside the Vite dev server to test playback.
+
 ## [Cuddly Curling](https://cuddlys.netlify.app/?curling)
 
 Choose two to four riders and set each to Player or CPU. Human players share the device. Each rider throws three sleds per round. The starting player rotates each round. For equal turns with the last shot, choose as many rounds as players.

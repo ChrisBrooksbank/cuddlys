@@ -1,8 +1,8 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
-const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+const browser=await chromium.launch({channel:process.env.PW_BUNDLED?undefined:'chrome',args:['--enable-unsafe-swiftshader']})
 try{
- const page=await browser.newPage({viewport:{width:1280,height:800}})
+ const page=await browser.newPage({reducedMotion:'reduce',viewport:{width:1280,height:800}})
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  const base=process.argv[2]||'http://127.0.0.1:5173/'

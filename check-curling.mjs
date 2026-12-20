@@ -31,9 +31,9 @@ for(const posts of layouts){
  }
 }
 console.log('Physics, scoring and AI passed')
-const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+const browser=await chromium.launch({channel:process.env.PW_BUNDLED?undefined:'chrome',args:['--enable-unsafe-swiftshader']})
 try{
- const p=await browser.newPage({viewport:{width:1280,height:800},hasTouch:true})
+ const p=await browser.newPage({reducedMotion:'reduce',viewport:{width:1280,height:800},hasTouch:true})
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  await p.goto(process.argv[2]||'http://127.0.0.1:5173/')

@@ -1,3 +1,4 @@
+import {installIntro} from './intro.js'
 import './style.css'
 import {danceMusic} from './music.js'
 import './scene.js'
@@ -59,6 +60,7 @@ function resize(unit=m){
 
 let last=performance.now()
 function draw(t){
+ if(document.getElementById('intro')?.open){requestAnimationFrame(draw);return}
  const {data,root,pose}=current
  const dt=Math.max(0,t-last)/1000
  last=t
@@ -206,3 +208,7 @@ $('#choose').onclick=()=>{
 }
 document.querySelector('#curl').onclick=e=>{e.currentTarget.href='?curling='+current.data.id}
 document.querySelector('#race').onclick=e=>{e.currentTarget.href='?racing='+current.data.id}
+installIntro({
+ onStart(){play('idle')},
+ onSound(enabled){sound=enabled;localStorage.mute=!sound;showSound()}
+})
