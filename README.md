@@ -4,7 +4,7 @@
 
 ## The Perfect Picture
 
-[Watch the 30-second opening film](https://cuddlys.netlify.app/?movie). It plays on the first visit unless reduced motion is enabled. Skip with Escape or **Skip intro**. Press the Cuddlys logo to replay. If your browser blocks audio, use **Sound on**. Direct links to both games bypass the film.
+[Watch the 30-second opening film](https://cuddlys.netlify.app/?movie). It plays on the first visit unless reduced motion is enabled. Skip with Escape or **Skip intro**. Press the Cuddlys logo to replay. If your browser blocks audio, use **Sound on**. Direct links to all three games bypass the film.
 
 The pre-rendered MP4 includes an original stereo score. The off-line Three.js set uses the game rigs at their measured heights, an illustrated woodland background generated for the film, procedural props and animated lights. Only the video ships with the game. To rebuild it, install FFmpeg with libx264 and use the project dependencies after `npm ci`.
 
@@ -15,6 +15,23 @@ bash film/encode.sh /tmp/cuddlys-frames
 ```
 
 Pass times in seconds after the frame directory to render individual preview frames. To resume a render, set `START` and optionally `END` to the first and exclusive last frame numbers. The full range is 0 through 719. Run `node check-intro.mjs` alongside the Vite dev server to test playback.
+
+## [Cuddly Tennis](https://cuddlys.netlify.app/?tennis)
+
+Choose two different Cuddlys, then play a friend on the same device or take on Gentle, Club or Pro. Win four points by two to take a game. The server changes each game. Choose Replay after any point to watch the last 12 seconds with a slow-motion finish.
+
+Hold Hit to serve or chase a return. Steer during the shot to aim. Aim towards the net to go deep or back towards your baseline to land short. Move into position first and press just before contact for a Perfect return. Mix short slices and high lobs, then spend a full gold meter on a star drive.
+
+| Input | Move and aim | Hit | Slice | Lob | Star |
+| --- | --- | --- | --- | --- | --- |
+| Player 1 | WASD | Space | F | G | H |
+| Player 2 | Arrows | Enter | K | L | Semicolon |
+| Gamepad | Left stick | A | B | X | Y |
+| Mouse | Point on court | Left | Right | Middle | Star button |
+
+On touchscreens use the stick and shot buttons. Player 2 uses the upper controls. Connect two controllers for separate gamepads. In the lobby use the D-pad to change players, X for opponent, Y for length and A to start.
+
+Run `node check-tennis.mjs` alongside Vite on port 5173 for scoring, ball physics and Chrome gameplay checks.
 
 ## [Cuddly Curling](https://cuddlys.netlify.app/?curling)
 

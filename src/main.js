@@ -208,6 +208,7 @@ $('#choose').onclick=()=>{
 }
 document.querySelector('#curl').onclick=e=>{e.currentTarget.href='?curling='+current.data.id}
 document.querySelector('#race').onclick=e=>{e.currentTarget.href='?racing='+current.data.id}
+document.querySelector('#tennis').onclick=e=>{e.currentTarget.href='?tennis='+current.data.id}
 installIntro({
  onStart(){play('idle')},
  onSound(enabled){sound=enabled;localStorage.mute=!sound;showSound()}
