@@ -2,9 +2,26 @@
 
 [Play Cuddlys](https://cuddlys.netlify.app/)
 
+## [Visit the village](https://cuddlys.netlify.app/?village)
+
+Choose a toy and press **Visit village**. Tap the ground or use the arrow keys to walk. Tap a building or sign to enter. Look for a mushroom that glints gold.
+
+- [Championship](https://cuddlys.netlify.app/?cup) pairs you with one rival for Curling, Slot Racers and Tennis. Choose Woodland, Golden Acorn or Ultimate Cuddly difficulty. A win earns two points and a draw earns one. Return here between events to resume. The final podium shows the winner or a shared finish.
+- [Trophy cabinet](https://cuddlys.netlify.app/?cabinet) tracks cup wins and eight badges. Visit the [dressing room](https://cuddlys.netlify.app/?cabin) to equip an unlocked accessory on each character. Progress and outfits stay in the current browser.
+- [Photo studio](https://cuddlys.netlify.app/?studio) lets you choose each toy, drag to position, set expressions and poses, change the sky, and add balloons. Save an 1800 × 1050 PNG locally.
+- [The Lost Star](https://cuddlys.netlify.app/?film) is a 25-second Three.js short with an original melody. Choose Play in the cinema to start.
+
+## [Crazy Golf](https://cuddlys.netlify.app/?golf)
+
+Play nine holes solo, pass the device between two to four golfers or invite a friend online. Tap the green to aim, fine-tune direction and power with the sliders, then press Putt. The dots preview the start of the shot. Bank off the rails and slow down near the flag. Each hole has an eight-stroke limit. The lowest total wins.
+
+For online golf, choose **Invite a friend online** and send the link privately. The first other browser to open it gets the second seat. Keep the same browser and link to resume within 24 hours. The server stores the seats and shots. Room access expires after 24 hours and expired records are removed when the room is revisited. There are no accounts or public matchmaking.
+
+Vite supports all local modes. Online play also requires the Netlify function in `netlify/functions/fairway.mjs` and Netlify Blobs. Use `netlify dev` or a Netlify preview. Run `node check-village.mjs` against Vite on port 5173 for course physics and browser checks, including simulated cup results. Run `node check-online.mjs https://YOUR-PREVIEW.netlify.app/` to play the first hole in two independent browsers.
+
 ## The Perfect Picture
 
-[Watch the 30-second opening film](https://cuddlys.netlify.app/?movie). It plays on the first visit unless reduced motion is enabled. Skip with Escape or **Skip intro**. Press the Cuddlys logo to replay. If your browser blocks audio, use **Sound on**. Direct links to all three games bypass the film.
+[Watch the 30-second opening film](https://cuddlys.netlify.app/?movie). It plays on the first visit unless reduced motion is enabled. Skip with Escape or **Skip intro**. Press the Cuddlys logo to replay. If your browser blocks audio, use **Sound on**. Direct links to the games bypass the film.
 
 The pre-rendered MP4 includes an original stereo score. The off-line Three.js set uses the game rigs at their measured heights, an illustrated woodland background generated for the film, procedural props and animated lights. Only the video ships with the game. To rebuild it, install FFmpeg with libx264 and use the project dependencies after `npm ci`.
 

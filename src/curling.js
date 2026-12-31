@@ -1,3 +1,4 @@
+import {cup,finishEvent,lockCup} from './club.js'
 import './curling.css'
 import {pond,colors} from './pond.js'
 import {launch,step,score,simulate,plan,dt,layouts,clamp,house} from './ice.js'
@@ -40,7 +41,7 @@ const canvas=$('#pond'),world=pond(canvas),riders=world.riders
 const name=id=>riders[id].data.name
 const pic=id=>`<img style="--team:${colors[id]}" src="${riders[id].img}" alt="">`
 const fav=Math.max(0,riders.findIndex(r=>r.data.id===(new URLSearchParams(location.search).get('curling')||localStorage.character)))
-const order=[fav,...[0,1,2,3].filter(i=>i!==fav)]
+const order=cup?[fav,...[1,2,3].map(i=>(i+fav)%4)]:[fav,...[0,1,2,3].filter(i=>i!==fav)]
 const roles=['Player','CPU','Off','Off']
 $('#roster').innerHTML=order.map((id,i)=>`<label>${pic(id)}${name(id)}<select aria-label="${name(id)}" id="role${i}">${['Player','CPU','Off'].map(r=>`<option ${r===roles[i]?'selected':''}>${r}</option>`).join('')}</select></label>`).join('')
 function setup(){
@@ -52,6 +53,7 @@ function setup(){
 }
 $('#roster').onchange=setup
 setup()
+if(cup)lockCup({role0:0,role1:1,role2:2,role3:2,level:cup.level,rounds:cup.level})
 
 let audio,noise,sound=localStorage.mute!=='true'
 function unlock(){
@@ -205,7 +207,13 @@ function result(){
    layout=[];state('win')
    tune([523,659,784,1047,784,1047,1319])
    $('#result').innerHTML=`<div>${icon(Trophy)} ${winners.length>1?'Shared victory!':name(winners[0])+' wins!'}</div><div class="row standings">${ranks.map(k=>name(k)+' '+totals[k]).join(' · ')}</div><div class="row"><button id="menu">Setup</button><button class="primary" id="again">Play again</button></div>`
+   finishEvent('curling',winners.includes(fav)?winners.length===1?2:1:0)
    $('#menu').onclick=lobby;$('#again').onclick=begin
+   if(cup){
+    $('#menu').hidden=true
+    $('#again').textContent='Cup standings'
+    $('#again').onclick=()=>location.href='?cup'
+   }
  }
 }
 $('#skip').onclick=()=>{

@@ -1,4 +1,10 @@
-if(new URLSearchParams(location.search).has('tennis')){
+const routes=new URLSearchParams(location.search)
+const place=['village','cup','cabin','studio','cabinet','film','golf'].find(k=>routes.has(k))
+if(place){
+ document.body.replaceChildren()
+ const {open}=place==='golf'?await import('./golf.js'):await import('./village.js')
+ open(place)
+}else if(routes.has('tennis')){
  document.title='Cuddly Tennis · Cuddlys'
  document.body.innerHTML='<div style="text-align:center;padding-top:45vh;font:bold 24px system-ui">Preparing the court…</div>'
  await import('./tennis.js')

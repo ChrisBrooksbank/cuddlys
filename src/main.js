@@ -206,6 +206,7 @@ $('#choose').onclick=()=>{
  if(chosen){localStorage.character=current.data.id;play('jump');chime([523,659,784,1047])}
  else {localStorage.removeItem('character');play('idle');chime([659,523])}
 }
+$('#village').onclick=e=>{e.currentTarget.href='?village='+current.data.id}
 document.querySelector('#curl').onclick=e=>{e.currentTarget.href='?curling='+current.data.id}
 document.querySelector('#race').onclick=e=>{e.currentTarget.href='?racing='+current.data.id}
 document.querySelector('#tennis').onclick=e=>{e.currentTarget.href='?tennis='+current.data.id}

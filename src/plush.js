@@ -1,3 +1,4 @@
+import {dress} from './outfit.js'
 import {animator} from './motion.js'
 import * as T from 'three'
 import pileURL from './pile.bin?url'
@@ -135,5 +136,6 @@ export function createPlush(data,quality,build){
   const bounds=new T.Box3().setFromObject(root,true)
   const metresPerUnit=data.measurements.height/(bounds.max.y-bounds.min.y)
   root.scale.setScalar(metresPerUnit)
-  return {data,root,pose,interrupt,metresPerUnit}
+  dress(neck,data.id)
+  return {data,root,pose,interrupt,metresPerUnit,eyes:sides.map(s=>s.eye)}
 }

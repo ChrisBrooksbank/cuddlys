@@ -1,3 +1,4 @@
+import {cup,finishEvent,lockCup} from './club.js'
 import './tennis.css'
 import {court} from './court.js'
 import {match,ready,step,award,dt,scoreText,clamp} from './rally.js'
@@ -40,8 +41,10 @@ function unlock(){
  if(audio.state==='suspended')audio.resume()
 }
 window.addEventListener('pointerdown',unlock)
+if(cup)lockCup({level:cup.level,length:0})
 function choose(){
  $('#choose').innerHTML=ids.map((id,i)=>`<div class="team t${i}">${btn('prev'+i,ChevronLeft,'Previous cuddly '+(i+1))}<div><small>${i?$('#level').value==='-1'?'PLAYER 2':'COMPUTER':'PLAYER 1'}</small>${name(i)}</div>${btn('next'+i,ChevronRight,'Next cuddly '+(i+1))}</div>`).join('<b>VS</b>')
+ if(cup){$('#choose').querySelectorAll('button').forEach(b=>b.disabled=true);return}
  ids.forEach((_,i)=>[-1,1].forEach(d=>{
    $(d<0?'#prev'+i:'#next'+i).onclick=()=>{
      do ids[i]=(ids[i]+4+d)%4
@@ -125,7 +128,7 @@ function result(){
  const done=m.winner!=null
  dialog('result',name(point)+(done?' wins!':wasGame?' takes the game!':' scores!'),
  `<p>${m.hits===1?'Ace':m.hits+' shots'} &nbsp; · &nbsp; ${done||wasGame?m.games.join(' – '):m.points.map((_,i)=>scoreText(m.points,i)).join(' – ')}</p>`,
- [[done?'Rematch':'Next point',done?start:serve],[icon(RotateCcw)+' Replay',replay],['Change players',home]])
+ done&&cup?[['Cup standings',()=>location.href='?cup'],['Replay',replay]]:[[done?'Rematch':'Next point',done?start:serve],[icon(RotateCcw)+' Replay',replay],['Change players',home]])
 }
 function replay(){cursor=0;show('replay');scores(frames[0])}
 $('#skip').onclick=result
@@ -192,7 +195,7 @@ function inputs(){
    if(!on||lastButtons[j])return
    if(j===1)mode==='play'?pause():action()
    else if(j===0&&mode!=='play')action()
-   else if(mode==='home'){
+   else if(mode==='home'&&!cup){
      if(j>=3&&j<=6)$('#'+(j%2?'prev':'next')+(j>4?1:0)).click()
      if(j===7)$('#level').selectedIndex=($('#level').selectedIndex+1)%4
      if(j===8)$('#length').selectedIndex=($('#length').selectedIndex+1)%3
@@ -243,6 +246,7 @@ function update(c){
    }
    result()
    if(m.winner!=null){
+     finishEvent('tennis',m.winner===0?2:0)
      for(let i=0;i<60;i++){
        const confetti=document.createElement('i')
        confetti.className='confetti'

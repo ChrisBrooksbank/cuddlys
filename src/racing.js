@@ -1,3 +1,4 @@
+import {cup,finishEvent,lockCup} from './club.js'
 import './racing.css'
 import {advance,newCar} from './slot-physics.js'
 import {speedway} from './speedway.js'
@@ -102,6 +103,10 @@ function setup(){
  banner('');draw();motor()
 }
 $('route').onchange=$('mode').onchange=$('reset').onclick=setup
+if(cup){
+ lockCup({route:cup.level?1:0,mode:cup.level===2?1:0,laps:0})
+ $('edit').hidden=true
+}
 setup()
 $('edit').onclick=()=>{
  phase='edit';$('editor').hidden=false
@@ -204,6 +209,11 @@ function finish(winner){
   record=best
  }
  $('tip').textContent=cars.map(c=>c.name+' · '+(isFinite(c.best)?clock(c.best):'No lap')).join('   /   ')+(isFinite(record)?'   •   Best lap '+clock(record):'')
+ finishEvent('racing',winner===cars[0]?2:0)
+ if(cup){
+  $('start').innerHTML='Cup standings'
+  $('start').onclick=()=>location.href='?cup'
+ }
  beep(880,.6)
 }
 function step(dt){
@@ -220,7 +230,7 @@ function step(dt){
  if(prev<.65&&time>=.65)banner('')
  let winner
  cars.forEach((car,i)=>{
-  const pace=i&&!duo?($('mode').selectedIndex ? .83 : .64):0
+  const pace=i&&!duo?(cup?[.6,.73,.83][cup.level]:$('mode').selectedIndex ? .83 : .64):0
   const event=advance(car,track,dt,pace)
   if(event==='spin')beep(112,.45)
   if(event==='boost')beep(990,.18)
