@@ -24,7 +24,7 @@ export function animator({data,turn,pelvis,neck,sides}){
      previous[i].s.copy(j.scale)
    })
  }
- function pose(t,action='idle',p=0){
+ function pose(t,action='idle',p=0,choreography){
    const breath=t*tau/data.clips.idle.seconds
    const still=1-windowed(p,0,.11,.9,1)*(action==='idle'?0:1)
    let shift=.021*sin(breath*.5)*still, rise=.012*sin(breath)
@@ -33,6 +33,8 @@ export function animator({data,turn,pelvis,neck,sides}){
      step:0,lift:0,kick:0,toe:0,yaw:0
    }))
    const motion=perform({data,action,p,breath,still,arms})
+   // Sport poses share the same foot placement and leg solver as the character clips.
+   choreography?.(motion,arms)
    shift+=motion.shift
    rise+=motion.rise+motion.air
    const {pivot,turnAngle,tilt,twist,lean,nod,look,roll,flop,air,zoom}=motion

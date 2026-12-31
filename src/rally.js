@@ -17,7 +17,7 @@ export function award(m,i){
 }
 export function ready(m){
  const dir=side((m.points[0]+m.points[1])%2)
- m.players=[0,1].map(i=>({x:dir*side(i)*2,z:side(i)*8.45,swing:1,charge:0,run:0,hand:1,grip:1,lean:0,pace:0,energy:1}))
+ m.players=[0,1].map(i=>({x:dir*side(i)*2,z:side(i)*8.45,swing:1,charge:0,run:0,hand:1,grip:1,stride:0,depth:0,lean:0,pace:0,energy:1}))
  const p=m.players[m.server]
  m.ball={x:p.x+.75*side(m.server),z:p.z,y:1.3}
  m.time=m.hits=0
@@ -54,7 +54,7 @@ function strike(m,p,c){
  m.flight={...b,tx,tz,duration,arc:Math.max(clearance,lob?4.6:serve?1.36:slice?1.05:1.45-strength*.42),
   spin:slice?(tx>0?-1:1)*1.3:0,t:0,type,star,perfect,serve}
  if(serve)p.hand=1
- p.contact={x:b.x-p.x,y:b.y,z:b.z-p.z}
+ p.contact={x:b.x-p.x,y:b.y,z:b.z-p.z,serve,type,star}
  p.swing=0
  p.charge=0
  m.turn=1-i
@@ -107,14 +107,17 @@ export function step(m,inputs){
    p.run=Math.min(1,Math.hypot(dx,dz))
    p.lean+=.1*(clamp(dx,-1,1)-p.lean)
    p.pace+=.12*(p.run-p.pace)
+   p.depth+=.12*(clamp(dz,-1,1)-p.depth)
+   p.stride+=Math.hypot(dx,dz)*scale*3.15
    if(cpu)p.energy=clamp(p.energy+dt*(.075-p.run*.145),.6,1)
    if(turn&&f&&f.t<.22)p.hand=Math.sign((f.tx-p.x)*s)||1
    p.grip+=clamp(p.hand-p.grip,-dt*9,dt*9)
    if(!turn||!c.hit)continue
    const b=m.ball
    if(!f){
-     b.y=1.3+.94*Math.sin(p.charge*8)
-     if(p.charge>=.295){strike(m,p,c);break}
+     b.y=1.3+1.54*Math.sin(p.charge*4.38)
+     b.x=p.x+s*(.75-1.49*clamp(p.charge/.48,0,1))
+     if(p.charge>=.51){strike(m,p,c);break}
    }else if(s*b.z>.7 && (!f.serve||f.t>f.duration) && b.y<2.34 &&
      Math.hypot((p.x-b.x)/1.86,(p.z-b.z)/1.32)<=1){
      strike(m,p,c)

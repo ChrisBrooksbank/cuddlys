@@ -25,14 +25,15 @@ await document.fonts.load('700 24px Fredoka')
 const canvas=$('canvas'),world=court(canvas),toys=world.toys
 const fav=Math.max(0,toys.findIndex(t=>t.data.id===(new URLSearchParams(location.search).get('tennis')||localStorage.character)))
 const ids=[fav,(fav+1)%4],name=i=>toys[ids[i]].data.name
+let resultAt=0
 let m,mode='home',muted=false,audio,frames=[],cursor=0,clock=0,prev,point,wasGame,pausedMode
 const keys=new Set(),touches=new Map(),latch=[0,0]
-function tone(freq,duration=.1,volume=.065,finish=freq){
+function tone(freq,duration=.1,volume=.065,finish=freq,delay=0){
  if(!audio||muted)return
- const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime
- o.frequency.value=freq;o.frequency.exponentialRampToValueAtTime(finish,t+duration)
- g.gain.value=volume;g.gain.exponentialRampToValueAtTime(.001,t+duration)
- o.connect(g).connect(audio.destination);o.start();o.stop(t+duration)
+ const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+delay
+ o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(finish,t+duration)
+ g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.001,t+duration)
+ o.connect(g).connect(audio.destination);o.start(t);o.stop(t+duration)
 }
 function unlock(){
  audio??=new AudioContext()
@@ -57,6 +58,18 @@ function clear(){
 }
 function show(state){
  clear();mode=state
+ document.body.classList.toggle('result',state==='result')
+ if(state==='result'){
+   resultAt=clock
+   const cheers=[['Woohoo!','Oh, antlers!'],['Moo-rvellous!','Hmph!'],['Yippee!','Bananas!'],['Roar!','Grrr!']]
+   const grumble=m.hits%3===1
+   const speaker=grumble?1-point:point
+   const bubble=document.createElement('div')
+   bubble.className='quip t'+speaker
+   bubble.textContent=cheers[ids[speaker]][+grumble]
+   bubble.onanimationend=()=>bubble.remove()
+   document.body.append(bubble)
+ }else $('.quip')?.remove()
  $('main').hidden=!!m
  $('aside').hidden=!m
  $('#pause').hidden=!m
@@ -67,9 +80,9 @@ function show(state){
  $('#hint').textContent=$('#rally').textContent=''
 }
 show('home')
-function scores(){
- document.querySelectorAll('.s3').forEach((el,i)=>el.classList.toggle('lit',m.power[i]>=1))
- $('aside').innerHTML=ids.map((id,i)=>`<div class="row t${i}"><img src="${toys[id].img}"><span>${name(i)}<i style="width:${m.power[i]*100}%"></i></span><small>${m.server===i?'●':''}</small><b>${m.games[i]}</b><b>${scoreText(m.points,i)}</b></div>`).join('')
+function scores(state=m){
+ document.querySelectorAll('.s3').forEach((el,i)=>el.classList.toggle('lit',state.power[i]>=1))
+ $('aside').innerHTML=ids.map((id,i)=>`<div class="row t${i}"><img src="${toys[id].img}"><span>${name(i)}<i style="width:${state.power[i]*100}%"></i></span><small>${state.server===i?'●':''}</small><b>${state.games[i]}</b><b>${scoreText(state.points,i)}</b></div>`).join('')
 }
 function serve(){
  ready(m);frames=[];scores();show('play')
@@ -108,12 +121,13 @@ $('#pause').onclick=pause
 $('#sound').onclick=()=>{$('#sound').innerHTML=icon((muted=!muted)?VolumeX:Volume2);tone(700)}
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()
 function result(){
+ scores()
  const done=m.winner!=null
  dialog('result',name(point)+(done?' wins!':wasGame?' takes the game!':' scores!'),
  `<p>${m.hits===1?'Ace':m.hits+' shots'} &nbsp; · &nbsp; ${done||wasGame?m.games.join(' – '):m.points.map((_,i)=>scoreText(m.points,i)).join(' – ')}</p>`,
  [[done?'Rematch':'Next point',done?start:serve],[icon(RotateCcw)+' Replay',replay],['Change players',home]])
 }
-function replay(){cursor=0;show('replay')}
+function replay(){cursor=0;show('replay');scores(frames[0])}
 $('#skip').onclick=result
 const layout=[['KeyA','KeyD','KeyW','KeyS','Space','KeyF','KeyG','KeyH'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter','KeyK','KeyL','Semicolon']]
 function action(){
@@ -216,13 +230,17 @@ function update(c){
    $('#rally').textContent=(shot.star?'★ Star! ':shot.perfect?'Perfect! ':shot.type===1?'Slice ':shot.type===2?'Lob ':'')+'×'+m.hits
 
  }else if(f&&t<f.duration&&f.t>=f.duration)tone(225,.12,.09,80)
- if(m.flight&&(!frames.length||m.time-frames.at(-1).time>=.016)){
+ if((m.flight||m.players[m.server].charge)&&(!frames.length||m.time-frames.at(-1).time>=.016)){
    frames.push(structuredClone(m))
    if(frames.length>720)frames.shift()
  }
  if(winner!=null){
    point=winner;wasGame=award(m,winner);scores()
    tone(440,.42,.12,880)
+   if(!muted&&audio){
+     const pitch=[523,392,659,784][ids[winner]]
+     for(const [i,n] of [1,1.25,1.5,2].entries())tone(pitch*n,.27,.052,pitch*n, .08*i)
+   }
    result()
    if(m.winner!=null){
      for(let i=0;i<60;i++){
@@ -251,7 +269,7 @@ function loop(now){
    if(cursor>=frames.length)result()
  }
  const view=mode==='replay'?frames[Math.floor(cursor)]:m
- world.render(ids,view,mode==='result'||!m?clock:view.time,mode==='replay',mode==='result'?point:-1)
+ world.render(ids,view,mode==='result'?clock-resultAt:!m?clock:view.time,mode==='replay',mode==='result'?point:-1)
  requestAnimationFrame(loop)
 }
 requestAnimationFrame(loop)

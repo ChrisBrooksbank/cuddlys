@@ -100,3 +100,29 @@ button:focus-visible{outline:3px solid #ff8811}
 @media(prefers-reduced-motion:reduce){.confetti{display:none}}
 @media(min-width:721px) and (max-height:730px){main{padding:2vh 0 2vh}main section{padding:9px}header{margin-top:6px}}
 @media(max-width:620px) and (max-height:570px){main section{display:block;width:85vw}.team{padding:3px}header{margin-top:40px}}
+
+
+.result #veil{align-items:end;background:linear-gradient(transparent 60%,#03244f99);padding-bottom:3vh}
+.result #dialog{width:min(650px,95vw);padding:13px}
+.result h2{display:inline-block;font-size:clamp(21px,4vh,35px)}
+.result p{display:inline-block;margin:0 0 0 12px}
+.result .actions{margin-top:8px}
+@media(max-height:510px){.result #dialog{padding:5px}.result .actions{margin:3px}.result .actions button{min-height:32px;font-size:15px}}
+@media(max-width:490px){.result .actions{gap:6px}.result .actions button{font-size:14px;padding:0 10px;min-height:36px}.result p{font-size:14px}}
+
+
+@media(max-aspect-ratio: 5/6){
+ #hint{bottom:12%;max-width:85vw}
+ #rally{top:10%;right:8px}
+}
+@media(min-aspect-ratio: 5/6){
+ #hint{bottom:2.5%}
+}
+
+
+.quip{position:fixed;top:14%;left:33%;transform:translateX(-50%);background:white;color:var(--col);font-size:clamp(19px,3vw,34px);border-radius:40px;padding:.34em .74em;z-index:3;pointer-events:none;box-shadow:0 5px var(--col);animation:quip 1.52s both;white-space:nowrap}
+.quip.t1{left:67%}
+.quip:after{content:'';position:absolute;top:98%;left:40%;border:12px solid transparent;border-top:19px solid white}
+@keyframes quip{0%,100%{opacity:0;transform:translate(-50%,10px) scale(.55)}18%,83%{opacity:1;transform:translate(-50%,0) rotate(-5deg)}}
+@media(max-aspect-ratio:5/6){.quip{top:22%;left:27%}.quip.t1{left:73%}}
+@media(prefers-reduced-motion:reduce){.quip{display:none}}
