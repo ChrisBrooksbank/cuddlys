@@ -9,7 +9,7 @@ export default async req=>{
  if(Number(req.headers.get('content-length'))>1024)return reply({},413)
  const data=await req.json().catch(()=>null)
  if(!data||!valid(data.key))return reply({},400)
- const {key,room,action,seq,angle,power,curve=0,id}=data
+ const {key,room,action,seq,angle,power,curve=0,phase=0,id}=data
  const store=getStore({name:'golf-v1-'+(Netlify.env.get('CONTEXT')||'local'),consistency:'strong'})
  const read=k=>store.get(k,{type:'json'})
  const write=async(k,v)=>(await store.setJSON(k,v,{onlyIfNew:true})).modified
@@ -40,9 +40,9 @@ export default async req=>{
  if(game.hole===holes.length)return reply({seat,game})
  const slot=room+'/'+(seq+1)
  if(action==='putt'){
-  if(game.turn!==seat||!Number.isFinite(angle)||Math.abs(angle)>Math.PI||!Number.isFinite(power)||![-1,0,1].includes(curve)||power<.5||power>10)return reply({},400)
-  const next=putt(game,angle,power,curve)
-  await write(slot,{angle,power,curve,game:next.game})
+  if(game.turn!==seat||!Number.isFinite(angle)||Math.abs(angle)>Math.PI||!Number.isFinite(power)||![-1,0,1].includes(curve)||!Number.isFinite(phase)||phase<0||phase>1e8||power<.5||power>10)return reply({},400)
+  const next=putt(game,angle,power,curve,phase)
+  await write(slot,{angle,power,curve,phase,game:next.game})
  }
  const next=await read(slot)
  return reply({seat,game,next})

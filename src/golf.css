@@ -43,3 +43,11 @@
 
 .golf .menu .assist{grid-column:1/-1;font-size:15px;cursor:pointer}
 .golf #assist{height:19px;width:19px}
+
+.golf .card{position:fixed;top:75px;left:50%;transform:translateX(-50%);display:flex;gap:2px;color:white;background:#103655e8;border-radius:17px;padding:5px;pointer-events:none}
+.golf .card span{display:grid;text-align:center;font-size:13px;width:30px;border-radius:12px;color:#98e8ff}
+.golf .card b{color:white;font-size:16px}
+.golf .card .current{background:#ffcb42;color:#553519}
+.golf #strength{font-variant-numeric:tabular-nums}
+@media(max-width:680px){.golf .card{top:58px}.golf .card span{width:26px}.golf #status{max-width:97vw}.golf h1{font-size:14px}}
+@media(max-height:580px){.golf .card{display:none}}

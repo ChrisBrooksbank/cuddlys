@@ -1,29 +1,14 @@
-// Each obstacle is [centre x, centre z, radius]. The ball travels from +z to -z.
-export const holes=[
- ['Sunshine Pier',0,[], 'meadow'],
- ['Hamish Hill',1.7,[[-1,0,1.1],[2,2,.54]],'mill'],
- ['Coconut Cove',-2,[[0,-.5,.94],[-2,2,.66],[1.9,-3,.72]],'jungle'],
- ['Otter Crossing',.5,[[-2.5,0,1.48],[2.5,0,1.48]],'bridge'],
- ['Buoy Bay',2,[[0,1,.86],[2.2,-1,.76],[-1.6,-3,.62]],'snow'],
- ['Tidal Pools',-1.8,[[1.7,2,1.08],[-1.5,-1,1.18]],'falls'],
- ['Sandcastle Gate',0,[[-1.65,-1,.8],[1.65,-1,.8],[0,2.6,.52]],'castle'],
- ['Dolphin Jump',-1.2,[[0,-1,.94],[2.3,1,.6],[-2.2,2.7,.57]],'ramp'],
- ['Perogi’s Reef',1.8,[[0,2.6,.9],[-2,-.6,.86],[1,-2,.72],[2.5,1,.51]],'volcano']
-]
-// Whirlpool centres and exit velocity direction. Spin and incoming speed carry through.
-export const tunnels={
- falls:[[-.45,2.6],[1.15,-2.45],-.84],
- volcano:[[-1.95,2.3],[-.62,-3.36],1.03]
-}
+import {holes,hazards,tunnels} from './links.js'
+export {holes,tunnels}
 export const total=p=>p.card.reduce((a,b)=>a+b,0)+p.strokes
 export function round(ids){
  return {hole:0,turn:0,players:ids.map(id=>({id,x:0,z:5,strokes:0,card:[]})),seq:0}
 }
-export function putt(state,angle,power,curve=0){
+export function putt(state,angle,power,curve=0,phase=0){
  const game=structuredClone(state),p=game.players[game.turn]
- const [,goal,rocks,theme]=holes[game.hole]
+ const h=holes[game.hole],{goal,end,rocks,theme}=h
  const tunnel=tunnels[theme]
- let warped=false
+ let warped=false,blocked=false
  const dt=1/120,path=[]
  let x=p.x,z=p.z,y=0,vy=0,vx=Math.sin(angle)*power,vz=-Math.cos(angle)*power,sunk=false
  for(let i=0;i<750;i++){
@@ -33,7 +18,7 @@ export function putt(state,angle,power,curve=0){
    ;[vx,vz]=[vx*c-vz*s,vz*c+vx*s]
   }
   x+=vx*dt;z+=vz*dt
-  if(theme==='ramp'&&z<=1&&z-vz*dt>1&&Math.abs(x)<1.12&&vz<-2)vy=-vz*.62
+  if(theme==='ramp'&&z<=-3&&z-vz*dt>-3&&Math.abs(x)<1.12&&vz<-2)vy=-vz*.78
   if(tunnel&&!warped&&!y&&Math.hypot(x-tunnel[0][0],z-tunnel[0][1])<.54){
    warped=true
    const [,exit,dir]=tunnel,speed=Math.max(3.1,Math.hypot(vx,vz)*.82)
@@ -42,20 +27,31 @@ export function putt(state,angle,power,curve=0){
   }
   vy-=12*dt;y=Math.max(0,y+vy*dt)
   if(!y)vy=0
-  if(Math.abs(x)>3.32){x=Math.sign(x)*3.32;vx*=-.78}
-  if(Math.abs(z)>6.32){z=Math.sign(z)*6.32;vz*=-.78}
-  if(y<.7)for(const [cx,cz,r] of rocks){
+
+  function bounce(cx,cz,r,restitution){
    const d=Math.hypot(x-cx,z-cz)
-   if(d>=r+.18)continue
-   const nx=(x-cx)/d,nz=(z-cz)/d,dot=Math.min(0,nx*vx+nz*vz)
+   if(d>=r+.18)return false
+   const nx=d?(x-cx)/d:0,nz=d?(z-cz)/d:1
+   const dot=Math.min(0,nx*vx+nz*vz)
    x=cx+nx*(r+.18);z=cz+nz*(r+.18)
-   vx-=1.84*dot*nx;vz-=1.84*dot*nz
+   vx-=(1+restitution)*dot*nx;vz-=(1+restitution)*dot*nz
+   return true
+  }
+  for(const [cx,cz,r] of rocks){
+   if(y<(theme==='castle'?2.2:.74))bounce(cx,cz,r,.84)
+  }
+  if(h.dino||h.mill||h.gate)for(const [cx,cz,r,lift] of hazards(h,phase+i*dt)){
+   if(lift<y+.36&&bounce(cx,cz,r,.92))blocked=true
+  }
+  for(const {x:a,z:b,dx,dz,len} of h.rails){
+   const u=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(len*len)))
+   bounce(a+u*dx,b+u*dz,0,.78)
   }
   const speed=Math.hypot(vx,vz)
-  sunk=y<.08&&Math.hypot(x-goal,z+5)<.4&&speed<6
-  if(sunk){x=goal;z=-5;y=-.14}
-  const slope=theme==='ramp'&&Math.abs(x)<1.12&&z>=1&&z<2.2
-  path.push([x,y+(slope?(2.2-z)*.26:0),z])
+  sunk=y<.08&&Math.hypot(x-goal,z-end)<.34&&speed<3.45
+  if(sunk){x=goal;z=end;y=-.14}
+  const slope=theme==='ramp'&&Math.abs(x)<1.12&&z>=-3&&z< -1.8
+  path.push([x,y+(slope?(-1.8-z)*.26:0),z])
   if(sunk||(!y&&speed<.04))break
   const drag=y?1:Math.max(0,1-2.4*dt/speed)
   vx*=drag;vz*=drag
@@ -70,5 +66,5 @@ export function putt(state,angle,power,curve=0){
   do game.turn=(game.turn+1)%game.players.length
   while(game.players[game.turn].card.length>game.hole)
  }
- return {game,path,sunk}
+ return {game,path,sunk,blocked,phase}
 }

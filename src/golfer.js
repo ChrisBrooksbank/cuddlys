@@ -24,6 +24,7 @@ export function golfer(p){
    const toy=p.toy(id,2.62)
    rig.add(toy.root)
    toy.hands=['left','right'].map(s=>toy.root.getObjectByName(s+'_wrist'))
+   toy.brows=toy.eyes.map(eye=>block(0x382137,0,0,0,.33,.075,.08,.03,eye.parent))
    toys[id]=toy
   }
   toys.forEach((o,i)=>o.root.visible=id===i)
@@ -38,6 +39,65 @@ export function golfer(p){
   const offset=[1.13,1.55,1.16,1.2][id]
   root.position.set(-offset,.012,.16)
   shade.position.set(-offset,.012,.16)
+  pivot.visible=!flight?.mood&&flight?.travel==null
+  if(flight?.travel!=null){
+   const {x,z,dir}=flight.walk
+   rig.position.set(x,0,z);rig.rotation.y=dir
+   root.position.set(0,.015,0);root.rotation.y=0;shade.position.set(0,.012,0)
+   c.brows.forEach(o=>o.visible=false)
+   const step=Math.sin(flight.travel*17)
+   c.pose(t,'idle',0,(m,arms)=>{
+    const rail=Math.min(flight.travel,2.7-flight.travel)
+    m.air=.22*Math.abs(step)+.77*Math.exp(-((rail-.84)**2)/.019);m.tilt=.08*step;m.flop=.23*step
+    for(const a of arms){
+     a.kick=.46*step*a.s;a.lift=.42*Math.max(0,a.s*Math.cos(flight.travel*17))
+     a.forward=.27-.77*step*a.s
+    }
+   })
+   return
+  }
+  if(flight?.mood){
+   const {mood,reaction:r}=flight
+   const happy=mood==='happy',mad=mood==='mad'
+   const beat=Math.sin(r*13),hop=Math.abs(Math.sin(r*6))
+   const weight=smooth(r,0,.22)
+   rig.rotation.y=0
+   root.rotation.y=.16*Math.sin(r*5)
+   root.position.set(0,.012,0);shade.position.set(0,.012,0)
+   for(const hand of hands){
+    hand.parent.scale.y=hand.scale.y=1
+    hand.position.y=c.data.joints.wrist[1]
+   }
+   c.pose(t,'idle',0,(m,arms)=>{
+    m.air=happy?.99*hop:0
+    m.rise=happy?-.12*(1-hop):mad?.11*beat:-.24*weight
+    m.lean=happy?-.09:mad?.14:.21*weight
+    m.nod=happy?-.1*hop:mad?.13+.12*beat:.34*weight
+    m.roll=happy?.14*beat:mad?.04*beat:-.22*weight
+    m.flop=happy?.33*beat:mad?.24*beat:-.48*weight
+    m.look=mad?.21*beat:.1*Math.sin(5*r)
+    m.tilt=happy?.15*Math.sin(6*r):0
+    m.flap=happy?.93*hop:0
+    for(const a of arms){
+     a.open=happy?2.21+.43*beat:mad?.94+.21*a.s*beat:.18
+     a.forward=happy?.19:mad?1.25+.58*a.s*beat:.36
+     a.lift=mad?.59*Math.max(0,a.s*beat):0
+     a.kick=happy?.25*a.s*hop:0
+    }
+   })
+   c.eyes.forEach((eye,i)=>{
+    eye.scale.y=happy?.61:mad?.68:.86
+    const s=Math.sign(eye.position.x)
+    const brow=c.brows[i]
+    brow.visible=!happy
+    brow.rotation.z=s*(mad?.55:-.42)
+    brow.position.copy(eye.position)
+    brow.position.y+=.17;brow.position.z+=.103
+   })
+   return
+  }
+  c.brows.forEach(o=>o.visible=false)
+
   root.rotation.y=1.39
   c.pose(t,'idle',0,(m,arms)=>{
    m.twist=.34*swing;m.shift=.17*swing;m.lean=.12+.04*Math.cos(t*2)
