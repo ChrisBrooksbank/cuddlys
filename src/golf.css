@@ -17,8 +17,6 @@
 .golf #error:empty,.golf footer:empty{display:none}
 .golf footer{flex-wrap:wrap;pointer-events:none}
 .golf footer>*{pointer-events:auto}
-.golf .shots{background:#fffdf3;border-radius:32px;padding:8px 10px 9px 20px;box-shadow:0 5px #10345645}
-.golf .shots input{width:clamp(80px,14vw,225px);accent-color:#008b99}
 .golf #hit{min-width:110px}
 @media(max-width:760px),(max-aspect-ratio: 92/100){
  .resort header{padding:9px 7px}
@@ -29,13 +27,10 @@
  .golf .menu #golfer,.golf .menu #solo,.golf .menu label,.golf .menu #local{grid-column:auto;font-size:16px}
  .golf .menu label{font-size:13px}
  .golf footer{padding:7px;gap:5px}
- .golf .shots{padding:8px;gap:6px;border-radius:22px}
- .golf .shots label{width:47%}
- .golf .shots input{min-width:0;flex:1}
  .golf #hit{font-size:19px;min-width:88px}
  .golf footer>.row:first-child,.golf #status{font-size:13px;padding:6px 10px}
 }
-@media(max-height:580px){.golf .menu{max-height:78%;bottom:2%;top:auto;transform:none;right:2%}.golf .shots label{width:auto}.golf .shots input{width:85px}}
+@media(max-height:580px){.golf .menu{max-height:78%;bottom:2%;top:auto;transform:none;right:2%}}
 .hamlet .sign{border:2px solid white;background:#fff9e6;color:#53321e;box-shadow:0 4px #7f4429,0 7px 10px #26351842;padding:5px 16px;font-size:clamp(13px,1.45vw,20px)}
 .hamlet .sign:hover{background:#ffe680}
 .hamlet footer p{font-size:14px}
@@ -51,3 +46,27 @@
 .golf #strength{font-variant-numeric:tabular-nums}
 @media(max-width:680px){.golf .card{top:58px}.golf .card span{width:26px}.golf #status{max-width:97vw}.golf h1{font-size:14px}}
 @media(max-height:580px){.golf .card{display:none}}
+
+.golf:has(.shots:not([hidden])) canvas{cursor:crosshair}
+.golf .shots{color:white;background:linear-gradient(#115479,#092e50);border:3px solid #fff;border-radius:26px;padding:10px 16px;gap:10px 14px;max-width:min(96vw,900px);box-shadow:0 5px #05284488,0 10px 24px #05284433}
+.golf .shots label{display:grid;grid-template-columns:1fr auto;gap:4px;flex:1;min-width:120px}
+.golf .shots output{color:#ffe477;font-variant-numeric:tabular-nums;font-size:16px}
+.golf .shots input{grid-column:1/-1;cursor:pointer;min-width:0;width:100%;margin:0;height:18px;accent-color:#ffcb33}
+.golf .shots small{width:100%;text-align:center;color:#c1f2ff;font-size:14px}
+.golf #power{appearance:none;border-radius:9px;border:2px solid white;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#05264066 calc(10% - 2px) 10%),linear-gradient(90deg,transparent var(--fill),#042439 var(--fill)),linear-gradient(90deg,#24efcf 20%,#fcdf38 72%,#ff6644)}
+.golf #power::-webkit-slider-thumb{appearance:none;background:white;border:2px solid #09395c;border-radius:6px;width:13px;height:24px;box-shadow:0 1px 3px #001c32}
+.golf #power::-moz-range-thumb{background:white;border:2px solid #09395c;border-radius:6px;width:11px;height:21px}
+.golf .result:not(:empty){position:absolute;top:21%;left:50%;transform:translateX(-50%) rotate(-4deg);white-space:nowrap;font-size:clamp(26px,5vw,72px);color:#fff16d;text-shadow:0 4px #bc4b17,0 7px #083958,0 9px 15px #06305288;-webkit-text-stroke:5px #083958;paint-order:stroke fill;animation:golf-pop .45s ease-out}
+@keyframes golf-pop{0%{scale:.45;opacity:0}65%{scale:1.12}}
+@media(max-width:820px),(max-aspect-ratio:92/100){
+ .golf .shots{padding:8px;gap:7px;max-width:560px;width:100%}
+ .golf .shots label{flex:0 1 47%;font-size:15px}
+ .golf .shots :is(select,button){padding:7px 9px;font-size:15px}
+ .golf .shots #hit{min-width:64px;font-size:17px}
+ .golf .shots small{display:none}
+}
+@media(max-height:580px){
+ .golf .shots{max-width:100%;padding:6px;gap:6px}
+ .golf .shots label{flex:1;min-width:95px}
+ .golf .shots small{display:none}
+}

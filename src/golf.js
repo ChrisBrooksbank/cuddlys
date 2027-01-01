@@ -23,6 +23,14 @@ export function open(){
   b.shade=contact(scene,.78,.78,.82);return b
  })
  const dots=Array.from({length:40},()=>disc(0xffffff,0,.04,0,.056,.025))
+ const trail=Array.from({length:12},(_,i)=>{
+  const bead=ball(0xffde43,0,0,0,.11*(1-i/13))
+  bead.material.emissive.set(i<4?0xfff7bd:0xffae14)
+  return bead
+ })
+ const banner=document.createElement('div')
+ banner.className='result'
+ main.append(banner)
  const endpoint=new T.Mesh(new T.RingGeometry(.21,.28,32),new T.MeshBasicMaterial({color:0xffd328}))
  endpoint.rotation.x=-Math.PI/2;scene.add(endpoint)
  let clock=0,phase=0,assisted=false,built=-1,curve=0,map=false,heading=0,preview
@@ -37,7 +45,7 @@ export function open(){
   main.insertAdjacentHTML('beforeend',`<section class="panel">${html}</section>`)
  }
  function lobby(){
-  panel(`<small>9 HOLES &nbsp; ★ &nbsp; PAR ${par} &nbsp; ★ &nbsp; ${holes.reduce((s,h)=>s+h.length,0)} M</small><h2>Sunshine Bay</h2><p>Tap to aim · Set power · Beat par</p>
+  panel(`<small>9 HOLES &nbsp; ★ &nbsp; PAR ${par} &nbsp; ★ &nbsp; ${holes.reduce((s,h)=>s+h.length,0)} M</small><h2>Sunshine Bay</h2><p>Click or drag to aim · Set power · Putt</p>
    <select aria-label="First golfer" id="golfer">${options(names,fav)}</select>
    <button class="go" id="solo">Play solo</button>
    <label class="assist"><input id="assist" type="checkbox"> Junior mode · Help aim &amp; show full path</label>
@@ -66,6 +74,7 @@ export function open(){
  const mine=()=>!room||game.turn===seat
  const player=()=>game.players[game.turn]
  function controls(){
+  banner.textContent=''
   if(game.hole===9){
    active=false
    earn('golf')
@@ -105,14 +114,21 @@ export function open(){
   foot.innerHTML=`<div class="row">${room?`You play ${names[game.players[seat].id]} · `:""}${game.players.map((q,i)=>`<span>${i===game.turn?'▶ ':''}${names[q.id]} ${total(q)}</span>`).join('')}</div>
   <div class="card" hidden>${holes.map((hole,i)=>`<span class="${i===game.hole?'current':''}">${i+1}<b>${q.card[i]??'–'}</b></span>`).join('')}</div>
   <p id="status" aria-live="polite">${mine()?'Shot '+(q.strokes+1)+' · '+hint:'Waiting for '+names[q.id]+'…'}</p>
-  <div class="row shots" ${mine()?'':'hidden'}><label>Aim <input id="aim" type="range" min="-180" max="180" step=".25"></label>
-  <label>Power <output id="strength"></output><input id="power" type="range" min=".5" max="10" step=".05"></label><select id="curve" aria-label="Curve shot"><option value="0">Straight</option><option value="-1">Curve left</option><option value="1">Curve right</option></select><button id="view">Map</button><button id="hit" class="go">Putt</button></div>`
-  $('#aim').value=angle*180/Math.PI;$('#power').value=power
-  $('#aim').oninput=e=>angle=+e.target.value*Math.PI/180
-  const showPower=()=>$('#strength').textContent=Math.round(power*10)+'%'
-  showPower()
-  $('#power').oninput=e=>{power=+e.target.value;showPower()}
-  $('#curve').onchange=e=>curve=+e.target.value
+  <div class="row shots" ${mine()?'':'hidden'}>
+   <label>Aim <output id="degrees"></output><input id="aim" type="range" min="-180" max="180" step=".25"></label>
+   <label>Power <output id="strength"></output><input id="power" type="range" min=".5" max="10" step=".05"></label>
+   <select id="curve" aria-label="Curve shot"><option value="0">Straight</option><option value="-1">Curve left</option><option value="1">Curve right</option></select>
+   <button id="flag" title="Aim at the cup (F)">⚑ Flag</button><button id="view" title="Toggle view (M)">Map</button><button id="hit" class="go">Putt</button>
+   <small>Drag to aim · Scroll for power &nbsp; | &nbsp; ← → Aim · ↑ ↓ Power · Shift for precision · F Flag · M Map · Space Putt</small>
+  </div>`
+  setAim(angle);setPower(power)
+  $('#aim').oninput=e=>setAim(T.MathUtils.degToRad(+e.target.value))
+  $('#power').oninput=e=>setPower(+e.target.value)
+  $('#curve').onchange=e=>{curve=+e.target.value;e.target.blur()}
+  $('#flag').onclick=()=>setAim(bearing)
+  $('.shots').addEventListener('click',e=>{
+   if(e.detail&&e.target.matches('button'))e.target.blur()
+  })
   $('#view').textContent=map?'3D':'Map'
   $('.card').hidden=!map
   $('#view').onclick=()=>{
@@ -120,19 +136,68 @@ export function open(){
    $('#view').textContent=map?'3D':'Map'
   }
   $('#hit').onclick=()=>{
-   if(!active||flight||busy||!mine())return
+   if(!canPlay())return
+   held.clear()
    phase=clock+impact
    if(room)sync('putt')
    else animate(putt(game,angle,power,curve,phase))
   }
  }
- canvas.onpointerdown=e=>{
-  if(!active||flight||!mine()||busy)return
-  const v=pos(e),q=player()
-  if(!v)return
-  angle=Math.atan2(v.x-q.x,q.z-v.z)
-  $('#aim').value=angle*180/Math.PI
+ const canPlay=()=>active&&!flight&&!busy&&mine()
+ function setAim(a){
+  angle=Math.atan2(Math.sin(a),Math.cos(a))
+  const degrees=T.MathUtils.radToDeg(angle)
+  $('#aim').value=degrees
+  $('#degrees').textContent=+degrees.toFixed(2)+'°'
  }
+ function setPower(value){
+  power=T.MathUtils.clamp(value,.5,10)
+  $('#power').value=power
+  $('#strength').textContent=+(power*10).toFixed(1)+'%'
+  $('#power').style.setProperty('--fill',(power-.5)/9.5*100+'%')
+ }
+ function aimAt(e){
+  if(!canPlay())return
+  const v=pos(e),q=player()
+  if(v&&Math.hypot(v.x-q.x,q.z-v.z)>.15)setAim(Math.atan2(v.x-q.x,q.z-v.z))
+ }
+ canvas.onpointerdown=e=>{
+  if(!canPlay()||!e.isPrimary||e.button!==0)return
+  canvas.setPointerCapture(e.pointerId)
+  aimAt(e)
+ }
+ canvas.onpointermove=e=>{
+  if(e.isPrimary&&canvas.hasPointerCapture(e.pointerId))aimAt(e)
+ }
+ canvas.onwheel=e=>{
+  if(!canPlay()||e.ctrlKey||!e.deltaY)return
+  e.preventDefault()
+  setPower(power-Math.sign(e.deltaY)*(e.shiftKey?.05:.2))
+ }
+ const held=new Map()
+ let shiftHeld=false
+ const directions={ArrowLeft:-1,KeyA:-1,ArrowRight:1,KeyD:1,ArrowUp:2,KeyW:2,ArrowDown:-2,KeyS:-2}
+ const actions={Space:'#hit',Enter:'#hit',KeyM:'#view',KeyF:'#flag'}
+ function adjust(dir,fine,scale){
+  if(Math.abs(dir)===1)setAim(angle+T.MathUtils.degToRad(dir*(fine?.25:1)*scale))
+  else setPower(power+Math.sign(dir)*(fine?.05:.2)*scale)
+ }
+ window.addEventListener('keydown',e=>{
+  shiftHeld=e.shiftKey
+  if(!canPlay()||e.ctrlKey||e.metaKey||e.altKey||e.target.matches('select,a,input:not([type=range])'))return
+  if(e.target.matches('button')&&['Space','Enter'].includes(e.code))return
+  const dir=directions[e.code],action=actions[e.code]
+  if(!dir&&!action)return
+  e.preventDefault()
+  if(e.repeat)return
+  if(action)$(action).click()
+  else{
+   adjust(dir,e.shiftKey,1)
+   held.set(e.code,{dir,time:0})
+  }
+ })
+ window.addEventListener('keyup',e=>{shiftHeld=e.shiftKey;held.delete(e.code)})
+ window.addEventListener('blur',()=>held.clear())
  function animate(result){
   flight={...result,time:0}
   map=false;$('.card').hidden=true
@@ -209,8 +274,13 @@ export function open(){
    target.set(q.x,1.35,q.z)
   }else if(map){
    const xs=h.rails.map(r=>r.x),min=Math.min(...xs),max=Math.max(...xs)
-   const cx=(min+max)/2,cz=5-h.length/2+1.3
-   eye.set(cx,Math.max((h.length+5)*1.58,(max-min+2)*1.24/aspect),cz+.01);target.set(cx,0,cz)
+   // Fit the playable area between the scorecard and the shot controls.
+   const top=Math.max($('header').offsetHeight,$('.card').getBoundingClientRect().bottom)
+   const bottom=foot.offsetHeight
+   const fraction=Math.max(.35,1-(top+bottom)/canvas.clientHeight)
+   const span=Math.max((h.length+3)/fraction,(max-min+2)/aspect)
+   const cx=(min+max)/2,cz=5-h.length/2+span*(bottom-top)/(2*canvas.clientHeight)
+   eye.set(cx,span/(2*Math.tan(T.MathUtils.degToRad(camera.fov/2))),cz+.01);target.set(cx,0,cz)
   }else if(!active){
    eye.set(portrait?2.35:2.8,portrait?2.65:2.12,portrait?11.12:9.65)
    target.set(portrait?-1.09:1.06,portrait?-.18:1.16,4.36)
@@ -230,7 +300,13 @@ export function open(){
   }
   const f=ready?1-Math.exp(-dt*8):1
   camera.position.lerp(eye,f);focus.lerp(target,f);camera.lookAt(focus)
-  camera.updateProjectionMatrix();camera.updateMatrixWorld()
+  camera.clearViewOffset();camera.updateMatrixWorld()
+  if(active&&!map&&!flight){
+   // Keep the ball clear of the controls even on short screens.
+   const ballY=(1-b.position.clone().project(camera).y)*canvas.clientHeight/2
+   const lift=Math.max(0,ballY+42+foot.offsetHeight-canvas.clientHeight)
+   camera.setViewOffset(canvas.clientWidth,canvas.clientHeight,0,lift,canvas.clientWidth,canvas.clientHeight)
+  }
   ready=true
  }
  function react(q,h){
@@ -242,6 +318,7 @@ export function open(){
   $('#status').textContent=flight.sunk?(!q.strokes?'Hole in one!':q.strokes+1<h.par?'Under par!':q.strokes+1===h.par?'Par!':'In the cup!'):
    q.strokes===7?'Eight shots · Moving on':flight.mood==='sad'?'So close!':flight.mood==='mad'?'Ouch!':left.toFixed(1)+' m to go'
   if(flight.sunk){
+   banner.textContent='★ '+$('#status').textContent+' ★'
    if(!q.strokes&&mine())earn('ace')
    ;[660,830,990,1320].forEach((hz,i)=>setTimeout(()=>tone(hz),i*95))
   }else if(flight.mood){
@@ -253,6 +330,7 @@ export function open(){
  function finish(h,dt){
   if(flight.game.hole!==built&&built<8){
    if(flight.travel==null){
+    banner.textContent=''
     flight.travel=0;flight.mood=null;ready=false
     const next=holes[built+1]
     $('#status').textContent='Next · '+next.name+' · Par '+next.par+' · '+next.length+' m'
@@ -274,6 +352,10 @@ export function open(){
  run((t,dt)=>{
   if(game.hole===9)return
   clock+=dt
+  if(canPlay())for(const key of held.values()){
+   key.time+=dt
+   if(key.time>.22)adjust(key.dir,shiftHeld,Math.min(dt,key.time-.22)*(Math.abs(key.dir)===1?65:22))
+  }
   confetti.forEach((o,i)=>{
    o.visible=flight?.mood==='happy'
    if(!o.visible)return
@@ -294,20 +376,28 @@ export function open(){
   const aiming=active&&!flight&&mine()
   if(aiming){
    const key=[game.seq,angle,power,curve].join('/')
-   if(key!==preview?.key||assisted&&(h.mill||h.gate||h.dino)&&clock-preview.stamp>.09)
+   if(key!==preview?.key||(assisted||map)&&(h.mill||h.gate||h.dino)&&clock-preview.stamp>.09)
     preview={key,stamp:clock,...putt(game,angle,power,curve,clock+impact)}
-   const path=assisted?preview.path:preview.path.slice(0,45)
+   const path=assisted||map?preview.path:preview.path.slice(0,105)
    const [x,y,z]=path.at(-1)
    endpoint.position.set(x,Math.max(.042,y),z)
-   endpoint.material.color.set(preview.sunk?0xffde25:0xffffff)
+   endpoint.material.color.set(assisted&&preview.sunk?0xffde25:0xffffff)
+   endpoint.scale.setScalar((map?1.5:1)+.09*Math.sin(t*6))
    dots.forEach((o,i)=>{
     const v=path[Math.floor((i+1)*(path.length-1)/41)]
     o.position.set(v[0],Math.max(.045,v[1]+.035),v[2])
+    o.scale.setScalar(map?2:1.2)
     o.visible=i%Math.max(1,Math.floor(210/path.length))===0
     o.material.color.set((i-Math.floor(t*10))%6?0xffffff:0xffbc00)
    })
   }else dots.forEach(o=>o.visible=false)
-  endpoint.visible=aiming&&assisted
+  endpoint.visible=aiming&&(assisted||map)
+  trail.forEach((bead,i)=>{
+   const index=flight?Math.floor((flight.time-impact)*120)-2*(i+1):-1
+   const point=flight?.path[index]
+   bead.visible=!!point
+   if(point)bead.position.set(point[0],point[1]+.18,point[2])
+  })
   if(flight){
    flight.time=flight.time<impact?Math.min(impact,flight.time+dt):flight.time+dt
    clock=flight.phase+flight.time-impact
