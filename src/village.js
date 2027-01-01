@@ -95,7 +95,7 @@ export function open(place){
 
 function village(p){
  const {scene,main,foot,frame,camera,canvas,pos,disc,ball,toy,run,tone}=p
- const {site,landscape}=hamlet(p)
+ const {site,landscape,clearView}=hamlet(p)
  sessionStorage.visitor=names[fav].toLowerCase()
  const places=['curling','cup','tennis','cabin','studio','cabinet','racing','film','golf']
  const labels=['Curling','Cup','Tennis','Dress up','Photos','Trophies','Racers','Cinema','Crazy Golf']
@@ -137,9 +137,8 @@ function village(p){
   const aspect=canvas.clientWidth/canvas.clientHeight,dx=Math.max(4.9,Math.min(8,6*aspect)),dz=aspect<1?Math.min(12.7,6.2/aspect):6.2
   if(ratio!==aspect){
    ratio=aspect
-
    landscape(dx,dz)
-   sites.forEach(({g,link},i)=>{
+   sites.forEach(({g},i)=>{
     g.position.set((i%3-1)*dx,0,(Math.floor(i/3)-1)*dz)
    })
    mushroom.position.set(-dx*.51,.47,-dz*.5)
@@ -153,17 +152,25 @@ function village(p){
   hero.rotation.y=walk?Math.atan2(delta.x,delta.z):.22
   hero.position.add(delta.clampLength(0,dt*6));hero.position.y=.13+(walk?.21*Math.abs(Math.sin(t*10)):0)
   zoom+=(Number(close)-zoom)*(1-Math.exp(-dt*7))
-  frame(T.MathUtils.lerp(2*dx+5.1,6.4,zoom),T.MathUtils.lerp(2*dz*.72+8.4,7,zoom),.81-.38*zoom,hero.position.x*zoom,.64+.39*zoom,hero.position.z*zoom)
+  clearView(hero.position,zoom)
+  frame(T.MathUtils.lerp(2*dx+5.1,6.4,zoom),T.MathUtils.lerp(2*dz*.72+8.4,7,zoom),.81-.21*zoom,hero.position.x*zoom,.64+.39*zoom,hero.position.z*zoom)
   sites.forEach(({g,link})=>{
-   const v=g.position.clone().add(new T.Vector3(0,0,2.19)).project(camera)
+   const dz=g.position.z-hero.position.z,dx=Math.abs(g.position.x-hero.position.x)
+   const obscures=(1-T.MathUtils.smoothstep(dx,2,3))*T.MathUtils.smoothstep(dz,-1.8,-.4)*(1-T.MathUtils.smoothstep(dz,3.3,5.3))
+   g.scale.y=1-.88*zoom*obscures
+   const v=g.position.clone().add(new T.Vector3(0,.83*zoom,2.19-.91*zoom)).project(camera)
    link.style.left=(v.x+1)*50+'%';link.style.top=(1-v.y)*50+'%'
-   link.hidden=close&&(Math.abs(v.x)>.87||Math.abs(v.y)>.74)
+   link.hidden=close&&(dz< -5||obscures>.5||Math.abs(v.x)>.87||Math.abs(v.y)>.74)
   })
   ring.position.set(hero.position.x,.097,hero.position.z)
   mushroom.material.color.set(localStorage['badge.secret']||Math.sin(t*4)>.5?0xffce28:0xdc3925)
   cast.forEach((c,i)=>{
    if(i!==fav){
     c.root.position.set(dx*.58*Math.sin(t*.51+i*2),.12+.12*Math.abs(Math.sin(t*5)),(i%2?1:-1)*dz*.49)
+    const separation=c.root.position.clone().sub(hero.position)
+    separation.y=0
+    const distance=separation.length()
+    if(distance<1.8)c.root.position.addScaledVector(separation.normalize(),(1.8-distance)*zoom)
     c.root.rotation.y=Math.cos(t*.51+i*2)
    }
    c.pose(t,t%8>6?'wave':'idle',Math.max(0,(t%8-6)/2))

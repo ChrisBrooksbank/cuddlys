@@ -157,16 +157,26 @@ export function hamlet(p){
   batch(o)
   const shadow=contact(g,5.6,5.6,.74);shadow.position.y=.042
  }
- return {site,landscape}
+ const gardenTrees=[]
+ function clearView(hero,zoom){
+  for(const tree of gardenTrees){
+   const dz=tree.position.z-hero.z,dx=Math.abs(tree.position.x-hero.x)
+   const across=1-T.MathUtils.smoothstep(dx,.85,1.8)
+   const depth=T.MathUtils.smoothstep(dz,-1.5,0)*(1-T.MathUtils.smoothstep(dz,3,5))
+   tree.scale.setScalar(1-.92*zoom*across*depth)
+  }
+ }
+ return {site,landscape,clearView}
  function landscape(dx,dz){
   layout.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});layout.clear()
   const g=group(0,0,0,layout)
-  function tree(x,z,s,n){
-   tube(wood,x,1*s,z,.27*s,2*s,.2*s,g,8)
+  gardenTrees.length=0
+  function tree(x,z,s,n,parent=g){
+   tube(wood,x,1*s,z,.27*s,2*s,.2*s,parent,8)
    for(let j=0;j<3;j++){
     const c=greens[(n+j)%4]
-    if(n%3)tube(c,x,(1.37+.67*j)*s,z,(1.19-.19*j)*s,1.67*s,.07,g,10)
-    else puff(c,x+(j-1)*.48*s,(1.95+.72*(j%2))*s,z,s*.93,s*1.08,s*.92,g)
+    if(n%3)tube(c,x,(1.37+.67*j)*s,z,(1.19-.19*j)*s,1.67*s,.07,parent,10)
+    else puff(c,x+(j-1)*.48*s,(1.95+.72*(j%2))*s,z,s*.93,s*1.08,s*.92,parent)
    }
   }
   for(let n=0;n<100;n++){
@@ -190,7 +200,9 @@ export function hamlet(p){
    for(const h of [-1,1]){
     const x=dx*.5*s,z=dz*.5*h
     shrub(x+.31,z+1.48,1.13,g)
-    tree(x-s*.46,z-1.05,.85,h===1?0:1)
+    const oak=group(x+s*.46,0,z-1.05,layout)
+    tree(0,0,.85,h===1?0:1,oak)
+    batch(oak);gardenTrees.push(oak)
     for(let j=0;j<14;j++){
      const a=2.4*j
      flower(x+cos(a)*(dx*.5-1.12),.105,z+sin(a)*(dz*.5-1.12),.106,j,g)
