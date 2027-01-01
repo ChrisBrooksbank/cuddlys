@@ -126,8 +126,8 @@ export function createPerogi(quality=1){
   for(let i=0;i<60;i++)mouth.add(new T.Mesh(geometry,colors[i%4]))
   mouth.visible=false
   const pose=toy.pose
-  toy.pose=(t,action,p)=>{
-    const result=pose(t,action,p)
+  toy.pose=(t,action,p,choreography)=>{
+    const result=pose(t,action,p,choreography)
     mouth.visible=action==='fire'&&p>.22&&p<.84
     if(mouth.visible){
       mouth.children.forEach((spark,i)=>{

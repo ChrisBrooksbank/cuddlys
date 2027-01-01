@@ -1,3 +1,4 @@
+import {hamlet} from './hamlet.js'
 import * as T from 'three'
 import {park,$,fav,options} from './park.js'
 import {awards,cups,events,names,points,readCup,earn} from './club.js'
@@ -92,71 +93,26 @@ export function open(place){
  studio(p,clearing)
 }
 
-function village({scene,main,foot,frame,camera,canvas,pos,disc,box,ball,cone,tree,toy,run,tone}){
+function village(p){
+ const {scene,main,foot,frame,camera,canvas,pos,disc,ball,toy,run,tone}=p
+ const {site,landscape}=hamlet(p)
  sessionStorage.visitor=names[fav].toLowerCase()
  const places=['curling','cup','tennis','cabin','studio','cabinet','racing','film','golf']
  const labels=['Curling','Cup','Tennis','Dress up','Photos','Trophies','Racers','Cinema','Crazy Golf']
  const cast=names.map((n,i)=>toy(i,i===fav?2.14:1.56))
  const hero=cast[fav].root,target=new T.Vector3(-2.55,0,1.94)
  hero.position.copy(target)
- box(0x8ac55c,0,-.3,0,90,.6,90)
- for(let i=0;i<94;i++){
-  const a=i*2.4,r=13.65+(i%7)*.73
-  tree(Math.cos(a)*r,Math.sin(a)*r,.9+i%5*.22)
- }
- function path(x,z,w,d){box(0xf6d598,x,.014,z,w,.03,d,paths)}
  const sites=places.map((key,i)=>{
   const g=new T.Group()
   scene.add(g)
-  const color=[0x459ad8,0xffbb23,0x078060,0xdc5343,0xe4904e,0x478d64,0x49535b,0x933b55,0x9dd845][i]
-  disc(0x659e44,0,.04,0,1.92,.07,g)
-  if(i===0||i===6||i===8){
-   disc(color,0,.11,0,1.8,.13,g)
-   if(!i)[1.2,.87,.57,.27].forEach((r,j)=>disc([0x1a599f,0xffffff,0xd3334b,0xfff6de][j],0,.19+.01*j,0,r,.02,g))
-   else if(i===6){
-    disc(0x80bd54,0,.19,0,1.03,.08,g)
-    for(let j=0;j<14;j++)box(0xfff3cc,1.43*Math.cos(j*.45),.18,1.43*Math.sin(j*.45),.21,.03,.065,g).rotation.y=-j*.45-Math.PI/2
-    box(0xf24630,1.26,.32,.4,.44,.32,.7,g)
-   }else{
-    disc(0xffffff,0,1.32,0,.042,2.34,g)
-    box(0xe73432,.48,2.21,0,.98,.58,.06,g)
-    ball(0xffffff,-.72,.43,.49,.25,g)
-   }
-  }else if(i===2){
-   box(color,0,.11,0,3.4,.17,2.3,g)
-   for(const z of [-1,1])box(0xffffff,0,.21,z,3.16,.03,.05,g)
-   for(const x of [-1.56,1.56])box(0xffffff,x,.21,0,.06,.03,2,g)
-   box(0xfff9e8,0,.48,0,.06,.58,2.3,g);ball(0xddee33,-.68,.56,0,.33,g)
-   g.rotation.y=.35
-  }else if(i===1){
-   disc(0x904529,0,.25,0,1,.5,g);disc(color,0,.8,0,.26,.9,g)
-   const cup=cone(color,0,1.45,0,.99,1.47,g);cup.rotation.z=Math.PI
-   for(const s of [-1,1])ball(color,s*.9,1.68,0,.25,g)
-  }else{
-   const y=i===5?.86:0
-   disc(0x784428,0,.55,0,.51,1,g)
-   box(0xffd08a,0,.88+y,0,2.42,1.58,1.89,g)
-   const roof=cone(color,0,2.19+y,0,1.83,1.11,g)
-   roof.scale.z=.81
-   box(0x764129,.64,2.47+y,-.32,.37,1.08,.42,g)
-   if(i===5)for(const s of [-1,1])box(0x77432b,s*.87,.51,.8,.22,1.02,.22,g)
-   box(0x7c442e,0,.68+y,.966,.68,1.19,.1,g)
-   for(const s of [-1,1])box(0x3a777b,s*.81,1.06+y,.977,.46,.58,.12,g)
-   if(i===7)box(0xfffbed,0,1.11,1.1,2,.98,.08,g)
-  }
+  site(i,g)
+  g.rotation.y=(1-i%3)*.26
   const link=document.createElement('a')
   link.className='sign';link.textContent=labels[i];link.href='?'+key+(i%2===0&&i!==4?'='+sessionStorage.visitor:'')
   main.append(link)
   return {g,link}
  })
- for(let i=0;i<90;i++){
-  const x=Math.sin(i*47)*12,z=Math.sin(i*23)*12
-  if(Math.abs(x)<1||Math.abs(z)<1)continue
-  for(const s of [-1,0,1])ball([0xffed86,0xfffce6,0xff94a6][i%3],x+s*.17,.085,z+s*s*.14,.093)
- }
- const paths=new T.Group()
- scene.add(paths)
- let ratio
+ let ratio,close=false,zoom=0
  const mushroom=ball(0xed3f27,0,.47,0,.32)
  const stalk=disc(0xffedbf,0,.22,0,.16,.42)
  const ring=disc(0xffde63,0,0,0,.72,.045)
@@ -172,21 +128,19 @@ function village({scene,main,foot,frame,camera,canvas,pos,disc,box,ball,cone,tre
   target.copy(pos(e))
   if(target.distanceTo(mushroom.position)<1){earn('secret');tone(900)}
  }
- foot.innerHTML=`<p>Tap a building or sign to enter. Tap the ground to walk.</p><a class="go" href="?cup">🏆 Championship</a><a href="?golf">Online golf</a>`
+ foot.innerHTML=`<p>Tap a building or sign to enter. Tap the ground to walk.</p><a class="go" href="?cup">🏆 Championship</a><button id="explore">Explore</button><a href="?golf">Golf</a>`
+ $('#explore').onclick=()=>{
+  close=!close
+  $('#explore').textContent=close?'Whole village':'Explore'
+ }
  run((t,dt)=>{
-  const aspect=canvas.clientWidth/canvas.clientHeight,dx=Math.max(4.9,Math.min(8,6*aspect)),dz=aspect<1?8.7:6.2
+  const aspect=canvas.clientWidth/canvas.clientHeight,dx=Math.max(4.9,Math.min(8,6*aspect)),dz=aspect<1?Math.min(12.7,6.2/aspect):6.2
   if(ratio!==aspect){
    ratio=aspect
-   frame(2*dx+5,2*dz*.65+5.6,.695,0,.58)
-   paths.children.forEach(o=>{o.geometry.dispose();o.material.dispose()});paths.clear()
-   for(const v of [-1,0,1]){
-    path(v*dx,0,1.07,dz*2)
-    path(0,v*dz,dx*2,1.07)
-   }
+
+   landscape(dx,dz)
    sites.forEach(({g,link},i)=>{
     g.position.set((i%3-1)*dx,0,(Math.floor(i/3)-1)*dz)
-    const v=g.position.clone().add(new T.Vector3(0,0,2.12)).project(camera)
-    link.style.left=(v.x+1)*50+'%';link.style.top=(1-v.y)*50+'%'
    })
    mushroom.position.set(-dx*.51,.47,-dz*.5)
    stalk.position.set(mushroom.position.x,.23,mushroom.position.z)
@@ -198,7 +152,14 @@ function village({scene,main,foot,frame,camera,canvas,pos,disc,box,ball,cone,tre
   const walk=delta.length()>.05
   hero.rotation.y=walk?Math.atan2(delta.x,delta.z):.22
   hero.position.add(delta.clampLength(0,dt*6));hero.position.y=.13+(walk?.21*Math.abs(Math.sin(t*10)):0)
-  ring.position.set(hero.position.x,.087,hero.position.z)
+  zoom+=(Number(close)-zoom)*(1-Math.exp(-dt*7))
+  frame(T.MathUtils.lerp(2*dx+5.1,6.4,zoom),T.MathUtils.lerp(2*dz*.72+8.4,7,zoom),.81-.38*zoom,hero.position.x*zoom,.64+.39*zoom,hero.position.z*zoom)
+  sites.forEach(({g,link})=>{
+   const v=g.position.clone().add(new T.Vector3(0,0,2.19)).project(camera)
+   link.style.left=(v.x+1)*50+'%';link.style.top=(1-v.y)*50+'%'
+   link.hidden=close&&(Math.abs(v.x)>.87||Math.abs(v.y)>.74)
+  })
+  ring.position.set(hero.position.x,.097,hero.position.z)
   mushroom.material.color.set(localStorage['badge.secret']||Math.sin(t*4)>.5?0xffce28:0xdc3925)
   cast.forEach((c,i)=>{
    if(i!==fav){

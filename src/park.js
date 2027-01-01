@@ -9,12 +9,12 @@ export const $=s=>document.querySelector(s)
 export const params=new URLSearchParams(location.search)
 export const fav=Math.max(0,names.findIndex(n=>n.toLowerCase()===(params.get('village')||params.get('golf')||sessionStorage.visitor||localStorage.character)))
 export const options=(list,selected=0)=>list.map((n,i)=>`<option value="${i}" ${selected===i?'selected':''}>${n}</option>`).join('')
-export function park(title,home=false){
+export function park(title,home=false,perspective=false){
  document.title=title+' · Cuddlys'
  document.body.innerHTML=`<header><a href="${home?'/':'?village'}">‹ ${home?'Cuddlys':'Village'}</a><h1>${title}</h1><button id="audio"></button></header><main><canvas></canvas></main><footer></footer>`
  const canvas=$('canvas'),main=$('main'),foot=$('footer'),renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true})
  renderer.setPixelRatio(Math.min(1.65,devicePixelRatio))
- const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.01,150)
+ const scene=new T.Scene(),camera=perspective?new T.PerspectiveCamera(48,1,.04,170):new T.OrthographicCamera(-1,1,1,-1,.01,150)
  const sun=new T.DirectionalLight(0xffedce,2.18)
  sun.position.set(-6,12,6)
  scene.add(sun,new T.HemisphereLight(0xfffaff,0xffdeb9,1.84))

@@ -1,0 +1,45 @@
+.resort{background:#8fdffa;color:#103654}
+.resort header,.resort footer{position:absolute;left:0;right:0;z-index:2;border:none;box-shadow:none;background:none}
+.resort header{top:0;padding:14px 2vw}
+.resort footer{bottom:0;padding:12px}
+.resort main{height:100%;flex:none}
+.resort h1,.resort footer p,.golf footer>.row:first-child{background:#0c3859ee;color:white;padding:8px 19px;border-radius:28px;box-shadow:0 4px #052c4540}
+.resort h1{font-size:clamp(16px,2vw,24px)}
+.resort button,.resort a,.resort select{color:#113e5c;box-shadow:0 4px #0b395b55}
+.resort .go{background:linear-gradient(#ffe95c,#ffb520);box-shadow:0 5px #cd661c;color:#613515}
+.golf .panel{color:#123854;width:min(370px,94%);background:#fffbef;box-shadow:0 9px #13507655,0 24px 60px #07335444;gap:12px}
+.golf .menu{left:auto;right:5%;transform:translateY(-50%)}
+.golf .menu h2{font-size:40px;line-height:1;color:#08788a}
+.golf .menu small{letter-spacing:2px;color:#b04a2d}
+.golf .menu label{justify-content:center}
+.golf .menu button:not(.go),.golf select{background:#dff4fa}
+.golf #solo,.golf #hit{font-size:24px}
+.golf #error:empty,.golf footer:empty{display:none}
+.golf footer{flex-wrap:wrap;pointer-events:none}
+.golf footer>*{pointer-events:auto}
+.golf .shots{background:#fffdf3;border-radius:32px;padding:8px 10px 9px 20px;box-shadow:0 5px #10345645}
+.golf .shots input{width:clamp(80px,14vw,225px);accent-color:#008b99}
+.golf #hit{min-width:110px}
+@media(max-width:760px),(max-aspect-ratio: 92/100){
+ .resort header{padding:9px 7px}
+ .resort h1{padding:7px 10px}
+ .golf .menu{top:auto;bottom:2%;right:50%;transform:translateX(50%);grid-template-columns:1fr 1fr;gap:7px;padding:13px}
+ .golf .menu>*{grid-column:1/-1}
+ .golf .menu h2{font-size:28px}
+ .golf .menu #golfer,.golf .menu #solo,.golf .menu label,.golf .menu #local{grid-column:auto;font-size:16px}
+ .golf .menu label{font-size:13px}
+ .golf footer{padding:7px;gap:5px}
+ .golf .shots{padding:8px;gap:6px;border-radius:22px}
+ .golf .shots label{width:47%}
+ .golf .shots input{min-width:0;flex:1}
+ .golf #hit{font-size:19px;min-width:88px}
+ .golf footer>.row:first-child,.golf #status{font-size:13px;padding:6px 10px}
+}
+@media(max-height:580px){.golf .menu{max-height:78%;bottom:2%;top:auto;transform:none;right:2%}.golf .shots label{width:auto}.golf .shots input{width:85px}}
+.hamlet .sign{border:2px solid white;background:#fff9e6;color:#53321e;box-shadow:0 4px #7f4429,0 7px 10px #26351842;padding:5px 16px;font-size:clamp(13px,1.45vw,20px)}
+.hamlet .sign:hover{background:#ffe680}
+.hamlet footer p{font-size:14px}
+@media(max-width:680px){.hamlet .sign{padding:4px 9px}.hamlet footer p{font-size:12px;padding:4px 8px}.hamlet footer{padding:8px}}
+
+.golf .menu .assist{grid-column:1/-1;font-size:15px;cursor:pointer}
+.golf #assist{height:19px;width:19px}

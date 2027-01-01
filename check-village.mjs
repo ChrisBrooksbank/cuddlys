@@ -13,6 +13,14 @@ for(const count of [1,2,3,4]){
  }
  assert(g.players.every(q=>total(q)===9))
 }
+const tee=round([0])
+const right=putt(tee,0,6,1),left=putt(tee,0,6,-1)
+assert(right.path[80][0]>0)
+assert.equal(right.path[80][0],-left.path[80][0])
+assert.deepEqual(right,putt(tee,0,6,1))
+const shortcut=putt({...tee,hole:5},Math.atan2(-.45,2.4),6)
+assert(shortcut.path.some(([x,y,z])=>x===1.15&&z===-2.45&&y>0))
+assert(putt({...tee,hole:7},0,9).path.some(([,y])=>y>.7))
 let capped=round([0,1])
 for(let i=0;i<16;i++)capped=putt(capped,0,.5).game
 assert.equal(capped.hole,1)
@@ -26,6 +34,8 @@ try{
  await page.goto(base+'?village=george')
  await page.waitForSelector('.sign')
  assert.equal(await page.locator('.sign').count(),9)
+ await page.click('#explore')
+ await page.getByText('Whole village').click()
  await page.click('a[href="?studio"]')
  await page.selectOption('#pose','1')
  await page.selectOption('#face','1')
@@ -60,6 +70,9 @@ try{
  await page.click('#play')
  await page.goto(base+'?golf')
  await page.click('#local')
+ await page.click('#view')
+ await page.selectOption('#curve','1')
+ await page.selectOption('#curve','0')
  await page.click('#hit')
  await page.waitForFunction(()=>document.querySelector('footer')?.innerText.includes('▶ Perogi'))
  await page.click('#hit')

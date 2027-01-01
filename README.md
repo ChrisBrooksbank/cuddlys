@@ -13,7 +13,7 @@ Choose a toy and press **Visit village**. Tap the ground or use the arrow keys t
 
 ## [Crazy Golf](https://cuddlys.netlify.app/?golf)
 
-Play nine holes solo, pass the device between two to four golfers or invite a friend online. Tap the green to aim, fine-tune direction and power with the sliders, then press Putt. The dots preview the start of the shot. Bank off the rails and slow down near the flag. Each hole has an eight-stroke limit. The lowest total wins.
+Play nine holes solo, pass the device between two to four golfers or invite a friend online. Tap the green to aim, fine-tune direction and power with the sliders, then press Putt. For a tougher round, switch off aim help before starting solo or pass and play. Choose Map for an overhead view. The dots preview the full shot, including banks and optional left or right curve. On Tidal Pools and Perogi’s Reef, hit the blue whirlpool to shoot out of the gold one. Bank off the rails and slow down near the flag. Each hole has an eight-stroke limit. The lowest total wins.
 
 For online golf, choose **Invite a friend online** and send the link privately. The first other browser to open it gets the second seat. Keep the same browser and link to resume within 24 hours. The server stores the seats and shots. Room access expires after 24 hours and expired records are removed when the room is revisited. There are no accounts or public matchmaking.
 
